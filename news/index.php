@@ -31,6 +31,24 @@ function render_release_item($text)
 }
 
 $releases = array(
+        array("Release 5.1 – 2 Dec 2026", array(
+                "[new] Attach screenshots to a note: the visible page, a selected area, or a single element of the page",
+                "[new] Link a screenshot to an element of the page: it is highlighted when you come back, and you are warned if it's gone",
+                "[new] Screenshots are synced with your Notefox Account and can be viewed from the web",
+                "[new] Log in with SavAccount, and link an existing Notefox account to it",
+                "[new] Select notes in All notes, including a \"Select all\" for the current search or filter",
+                "[new] Export only the selected notes",
+                "[new] Import with conflict resolution: overwrite, skip, or merge existing notes, with a side-by-side comparison",
+                "[new] Add or remove tags and folders on many notes at once, and manage them (create, rename, delete) from \"Manage labels\"",
+                "[new] Archive: move notes aside so they no longer appear in the main list",
+                "[new] Set the priority order in which notes open (page, domain, global…)",
+                "[new] Option to hide the Notefox watermark on sticky notes",
+                "[improved] All notes shows \"Loading…\" with progress instead of \"No notes found\" while notes are loading",
+                "[improved] Warning when clearing all notes while logged in, since they are deleted from your other devices too",
+                "[fixed] The \"Open default\" setting is no longer ignored when a global note exists",
+                "[updated] Updated translations"
+        )),
+
         array("Release 5.0.0.5 – 27 Oct 2026", array(
                 "[updated] Completed translations: all 30+ languages now include the active sessions and sync history strings",
                 "[fixed] Fixed duplicate translation keys in Italian",
