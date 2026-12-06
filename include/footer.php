@@ -7,6 +7,7 @@
     <div class="footer-links">
         <a href="/privacy/"><?php echo t('footer.privacy'); ?></a>
         <a href="/terms/"><?php echo t('footer.terms'); ?></a>
+        <a href="/logos/"><?php echo t('footer.logos'); ?></a>
         <a href="https://github.com/Sav22999/websites-notes" target="_blank" rel="noopener">GitHub</a>
     </div>
 </footer>

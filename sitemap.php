@@ -17,6 +17,7 @@ $pages = array(
 $english_only_pages = array(
         array("path" => "/privacy/", "priority" => "0.3", "changefreq" => "yearly"),
         array("path" => "/terms/", "priority" => "0.3", "changefreq" => "yearly"),
+        array("path" => "/logos/", "priority" => "0.3", "changefreq" => "yearly"),
 );
 ?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
