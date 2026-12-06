@@ -134,6 +134,8 @@
   "terms.title": "Terms of service",
   "terms.lang_notice": "",
   "footer.terms": "Terms of service",
+  "footer.logos": "Logos",
+  "logos.title": "Using the name and logo",
   "help.faq_no_results": "Can't find what you're looking for? <a href=\"/email/\">Contact me</a>.",
   "email.title": "Contact via email",
   "email.subtitle": "Fill out the form below — we will send the request and a confirmation to your email",

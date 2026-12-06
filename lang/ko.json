@@ -133,6 +133,8 @@
   "terms.title": "서비스 약관",
   "terms.lang_notice": "이 페이지는 영어로만 제공됩니다",
   "footer.terms": "서비스 약관",
+  "footer.logos": "로고",
+  "logos.title": "이름과 로고 사용",
   "help.faq_search": "FAQ 검색...",
   "help.faq_no_results": "찾고 있는 내용을 찾지 못하셨나요? <a href=\"/email/\">문의하기</a>.",
   "email.title": "이메일로 문의",

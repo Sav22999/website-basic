@@ -112,6 +112,8 @@ include_once($_SERVER['DOCUMENT_ROOT'] . "/include/menu.php");
         <span class="footer-sep">·</span>
         <a href="/terms/" data-i18n="footer.terms">Terms of service</a>
         <span class="footer-sep">·</span>
+        <a href="/logos/" data-i18n="footer.logos">Loghi</a>
+        <span class="footer-sep">·</span>
         <a href="https://github.com/Sav22999/sav-pdf-viewer-pro" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
 </footer>
