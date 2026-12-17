@@ -35,9 +35,10 @@ $canonical_url = $site_url . $canonical_path;
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Stack+Sans+Notch:wght@500&display=swap"
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap"
       rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css"/>
+<link rel="stylesheet" href="/images/brand/credit.css"/>
 <script src="/js/script.js" defer></script>
 <script src="/js/i18n.js" defer></script>
 

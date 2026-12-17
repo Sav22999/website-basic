@@ -903,18 +903,6 @@ img {
     transform: scale(1.2);
 }
 
-.image-heart {
-    mask-image: url("/images/heart.svg");
-    mask-repeat: no-repeat;
-    mask-size: cover;
-    -webkit-mask-image: url("/images/heart.svg");
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-size: cover;
-    display: inline-block;
-    vertical-align: middle;
-    margin: 0 3px;
-}
-
 .image-background-primary {
     background-color: var(--primary-color-variant);
 }
@@ -1429,11 +1417,6 @@ footer {
 footer a {
     text-decoration: underline;
     text-underline-offset: 2px;
-}
-
-.author-name {
-    font-family: 'Stack Sans Notch', var(--font-family);
-    font-weight: 500;
 }
 
 .footer-links {

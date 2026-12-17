@@ -154,10 +154,7 @@ include_once($_SERVER['DOCUMENT_ROOT'] . "/include/menu.php");
 </main>
 
 <footer>
-    <span data-i18n="footer.developed">Developed with</span>
-    <span class="image-heart image-background-primary image-square-20px"></span>
-    <span data-i18n="footer.by">by</span> <a href="https://saveriomorelli.com" class="author-name" target="_blank"
-                                             rel="noopener noreferrer">Saverio Morelli</a>
+    <a class="sm-credit on-dark" href="https://www.saveriomorelli.com/" target="_blank" rel="noopener noreferrer"><span data-i18n="footer.by">Developed by</span> Saverio Morelli</a>
     <div class="footer-links">
         <a href="/privacy/" data-i18n="footer.privacy_policy">Privacy policy</a>
         <span class="footer-sep">·</span>
