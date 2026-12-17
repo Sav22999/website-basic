@@ -42,9 +42,7 @@
     "theme_dark": "Scuro"
   },
   "footer": {
-    "developed_with": "Sviluppato con",
-    "love": "amore",
-    "by": "da",
+    "developed_by": "Sviluppato da",
     "privacy": "Informativa sulla Privacy",
     "terms": "Termini di Servizio",
     "logos": "Loghi"

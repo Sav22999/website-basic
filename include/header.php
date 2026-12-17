@@ -58,9 +58,10 @@ $og_locale = isset($og_locales[$i18n_lang]) ? $og_locales[$i18n_lang] : "en_US";
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merienda:wght@700&family=Stack+Sans+Notch:wght@500&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merienda:wght@700&display=swap"
           rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/images/brand/credit.css">
     <link rel="icon" href="/images/icon.svg">
 
     <meta property="og:locale" content="<?php echo empty($english_only) ? $og_locale : "en_US"; ?>">

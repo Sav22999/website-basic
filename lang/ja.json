@@ -40,9 +40,7 @@
     "theme_dark": "ダーク"
   },
   "footer": {
-    "developed_with": "制作者",
-    "love": "愛情",
-    "by": "を込めて開発",
+    "developed_by": "Developed by",
     "privacy": "プライバシーポリシー",
     "terms": "利用規約",
     "logos": "ロゴ"

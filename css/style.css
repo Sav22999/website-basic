@@ -1239,21 +1239,6 @@ select.form-input {
     color: var(--color-primary);
 }
 
-.footer-author {
-    font-family: "Stack Sans Notch", sans-serif;
-    font-weight: 500;
-}
-
-.footer-heart {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    vertical-align: -2px;
-    mask: url('/images/heart.svg') center / contain no-repeat;
-    -webkit-mask: url('/images/heart.svg') center / contain no-repeat;
-    background-color: var(--color-primary);
-}
-
 .footer-links {
     margin-top: 8px;
     display: flex;

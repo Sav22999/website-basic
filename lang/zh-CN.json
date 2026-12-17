@@ -40,9 +40,7 @@
     "theme_dark": "深色"
   },
   "footer": {
-    "developed_with": "用",
-    "love": "爱",
-    "by": "开发，作者",
+    "developed_by": "Developed by",
     "privacy": "隐私政策",
     "terms": "服务条款",
     "logos": "标志"

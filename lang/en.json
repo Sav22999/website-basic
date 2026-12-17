@@ -42,9 +42,7 @@
     "theme_dark": "Dark"
   },
   "footer": {
-    "developed_with": "Developed with",
-    "love": "love",
-    "by": "by",
+    "developed_by": "Developed by",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "logos": "Logos"

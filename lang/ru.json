@@ -40,9 +40,7 @@
     "theme_dark": "Тёмная"
   },
   "footer": {
-    "developed_with": "Разработано с",
-    "love": "любовью",
-    "by": "автор",
+    "developed_by": "Developed by",
     "privacy": "Политика конфиденциальности",
     "terms": "Условия использования",
     "logos": "Логотипы"

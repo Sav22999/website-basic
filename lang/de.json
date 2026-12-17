@@ -40,9 +40,7 @@
     "theme_dark": "Dunkel"
   },
   "footer": {
-    "developed_with": "Entwickelt mit",
-    "love": "Liebe",
-    "by": "von",
+    "developed_by": "Developed by",
     "privacy": "Datenschutzrichtlinie",
     "terms": "Nutzungsbedingungen",
     "logos": "Logos"

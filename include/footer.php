@@ -1,9 +1,5 @@
 <footer class="site-footer">
-    <p><?php echo t('footer.developed_with'); ?> <span class="footer-heart"
-                                                       aria-label="<?php echo te('footer.love'); ?>"></span> <?php echo t('footer.by'); ?>
-        <a href="https://saveriomorelli.com"
-           class="footer-author" target="_blank" rel="noopener">Saverio
-            Morelli</a></p>
+    <p><a class="sm-credit" href="https://www.saveriomorelli.com/" target="_blank" rel="noopener"><?php echo t('footer.developed_by'); ?> Saverio Morelli</a></p>
     <div class="footer-links">
         <a href="/privacy/"><?php echo t('footer.privacy'); ?></a>
         <a href="/terms/"><?php echo t('footer.terms'); ?></a>

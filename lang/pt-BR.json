@@ -40,9 +40,7 @@
     "theme_dark": "Escuro"
   },
   "footer": {
-    "developed_with": "Desenvolvido com",
-    "love": "amor",
-    "by": "por",
+    "developed_by": "Developed by",
     "privacy": "Política de Privacidade",
     "terms": "Termos de Serviço",
     "logos": "Logotipos"

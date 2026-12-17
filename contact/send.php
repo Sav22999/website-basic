@@ -139,7 +139,7 @@ function build_email_html($white_section, $grey_section)
         . $grey_section
         . '</td></tr>'
         . '<tr><td align="center" style="background:' . $accent . ';padding:16px 20px;">'
-        . '<span style="font-size:13px;color:#ffffff;">Developed with &#10084; by <a href="https://saveriomorelli.com" style="color:#ffffff;text-decoration:underline;" target="_blank" rel="noopener">Saverio Morelli</a></span>'
+        . '<span style="font-size:13px;color:#ffffff;">Developed by <a href="https://www.saveriomorelli.com/" style="color:#ffffff;text-decoration:underline;" target="_blank" rel="noopener">Saverio Morelli</a></span>'
         . '</td></tr>'
         . '</table>'
         . '</td></tr></table>'

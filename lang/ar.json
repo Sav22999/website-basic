@@ -40,9 +40,7 @@
     "theme_dark": "داكن"
   },
   "footer": {
-    "developed_with": "طُوِّر بكل",
-    "love": "حب",
-    "by": "بواسطة",
+    "developed_by": "Developed by",
     "privacy": "سياسة الخصوصية",
     "terms": "شروط الخدمة",
     "logos": "الشعارات"

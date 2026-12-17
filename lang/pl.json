@@ -40,9 +40,7 @@
     "theme_dark": "Ciemny"
   },
   "footer": {
-    "developed_with": "Stworzone z",
-    "love": "miłością",
-    "by": "przez",
+    "developed_by": "Developed by",
     "privacy": "Polityka Prywatności",
     "terms": "Regulamin",
     "logos": "Loga"

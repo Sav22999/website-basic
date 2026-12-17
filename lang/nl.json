@@ -40,9 +40,7 @@
     "theme_dark": "Donker"
   },
   "footer": {
-    "developed_with": "Ontwikkeld met",
-    "love": "liefde",
-    "by": "door",
+    "developed_by": "Developed by",
     "privacy": "Privacybeleid",
     "terms": "Servicevoorwaarden",
     "logos": "Logo's"
