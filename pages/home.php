@@ -46,7 +46,7 @@ $hero = [text_of('home.h1_1'), text_of('home.h1_2'), text_of('home.h1_3')];
         <a class="btn" href="<?= url('install') ?>"><?= t('home.install_btn') ?></a>
         <p><strong><?= t('home.price', ['price' => format_price(APP_PRICE)]) ?></strong><br><span class="soft"><?= t('home.rating', ['rating' => format_decimal(APP_RATING, 1), 'reviews' => APP_REVIEWS]) ?></span></p>
     </div>
-    <div class="phone"><img src="/images/home/phone-select.webp" width="720" height="1616" alt="<?= t('home.phone_alt') ?>"></div>
+    <div class="phone"><img src="<?= asset('images/home/phone-select.webp') ?>" width="720" height="1616" alt="<?= t('home.phone_alt') ?>"></div>
 </section>
 
 <section class="sheet try" data-sheet="2">
@@ -95,7 +95,7 @@ $hero = [text_of('home.h1_1'), text_of('home.h1_2'), text_of('home.h1_3')];
     <div class="two">
 <?php foreach (['search' => 'select', 'bookmarks' => 'bookmarks', 'recent' => 'recents', 'password' => 'password'] as $feature => $image): ?>
         <article class="shot">
-            <img src="/images/home/crop-<?= $image ?>.webp" width="1000" height="593" loading="lazy" alt="<?= t("home.feature_{$feature}_alt") ?>">
+            <img src="<?= asset("images/home/crop-$image.webp") ?>" width="1000" height="593" loading="lazy" alt="<?= t("home.feature_{$feature}_alt") ?>">
             <h3 class="h3"><?= t("home.feature_{$feature}_title") ?></h3>
             <p class="soft"><?= t("home.feature_{$feature}_desc") ?></p>
         </article>

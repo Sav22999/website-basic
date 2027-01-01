@@ -7,10 +7,10 @@ $en = it_en_attributes();
 $hd = fn(string $text): string => '<h2 class="hd h2" ' . fit($text) . '>' . $text . '</h2>';
 $list = fn(array $items): string => '<ul class="pl"><li>' . implode('</li><li>', $items) . '</li></ul>';
 
-$brand = '/images/brand/sav-pdf-viewer-';
-$files = fn(string $path): string => "<a href=\"$path.svg\" download>SVG</a> <a href=\"$path.png\" download>PNG</a>";
+$brand = 'images/brand/sav-pdf-viewer-';
+$files = fn(string $path): string => '<a href="' . asset("$path.svg") . '" download>SVG</a> <a href="' . asset("$path.png") . '" download>PNG</a>';
 $img = function (string $file, int $width, int $height, string $class = '', string $style = '', string $alt = 'Sav PDF Viewer'): string {
-    return "<img src=\"$file.svg\" width=\"$width\" height=\"$height\" alt=\"$alt\"" . ($class ? " class=\"$class\"" : '') . ($style ? " style=\"$style\"" : '') . '>';
+    return '<img src="' . asset("$file.svg") . "\" width=\"$width\" height=\"$height\" alt=\"$alt\"" . ($class ? " class=\"$class\"" : '') . ($style ? " style=\"$style\"" : '') . '>';
 };
 $tile = function (string $image, bool $dark, string $caption = '') {
     return '<figure class="tile"><div class="bx' . ($dark ? ' dk' : '') . "\">$image</div>" . ($caption ? "<figcaption>$caption</figcaption>" : '') . '</figure>';
@@ -21,12 +21,12 @@ $dark = $s('Sfondi scuri', 'Dark backgrounds');
 $yes = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#15803D"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 $no = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1E1E1E" stroke="#fff" stroke-width="1.5"/><path d="M8 8l8 8M16 8l-8 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
 $example = fn(string $mark, string $picture, string $caption, string $box = ''): string => "<li><div class=\"bx\"$box><div class=\"ex\">$picture</div></div><p>$mark<span>$caption</span></p></li>";
-$lockup = fn(int $height, string $style = '', string $alt = ''): string => $img($brand . 'lockup', (int)round($height * 171 / 40), $height, '', $style, $alt);
-$app = fn(int $size): string => $img('/images/icon', $size, $size, '', '', '');
+$lockup = fn(int $height, string $style = '', string $alt = ''): string => $img($brand . 'lockup', (int)round($height * 178 / 40), $height, '', $style, $alt);
+$app = fn(int $size): string => $img('images/icon', $size, $size, '', '', '');
 $sample = '<span style="color: #5A4744">' . $s('Testo di esempio accanto al logo.', 'Sample text next to the logo.') . '</span>';
 $good = [
     [$lockup(44, '', 'Sav PDF Viewer'), $s('Su fondo chiaro, con il file per gli sfondi chiari', 'On a light background, with the file for light backgrounds')],
-    [$img($brand . 'lockup-dark', 188, 44), $s('Su fondo scuro, con il file per gli sfondi scuri', 'On a dark background, with the file for dark backgrounds'), ' style="background: #18181B"'],
+    [$img($brand . 'lockup-dark', 196, 44), $s('Su fondo scuro, con il file per gli sfondi scuri', 'On a dark background, with the file for dark backgrounds'), ' style="background: #18181B"'],
     ['<span class="ex v">' . $app(64) . 'Sav PDF Viewer</span>', $s('Solo icona, come icona di un’app', 'Icon only, as an app icon')],
     ['<span class="ex" style="gap: 24px; padding: 0 20px">' . $lockup(32) . $sample . '</span>', $s('Con lo spazio libero intorno, accanto ad altri contenuti', 'With free space around it, next to other content')],
     ['<span class="ex card">' . $app(40) . '<span><b>Sav PDF Viewer</b><br>savpdfviewer.com</span></span>', $s('In un link che porta al sito, per esempio in un articolo', 'In a link that leads to the site, for example in an article')],
@@ -40,7 +40,7 @@ $bad = [
     [$lockup(44), $s('Senza contrasto', 'Without contrast'), ' style="background: #3A3A3A"'],
     [$lockup(44), $s('Su uno sfondo confuso', 'On a busy background'), ' style="background: repeating-linear-gradient(45deg, #F0B429 0 12px, #2F6FDE 12px 24px, #fff 24px 34px)"'],
     ['<span class="ex" style="gap: 10px; font: italic 700 24px Georgia, serif">' . $app(40) . 'Sav PDF Viewer</span>', $s('Con il nome riscritto in un altro carattere', 'With the name retyped in another typeface')],
-    ['<span class="ex" style="gap: 10px">' . $img($brand . 'name', 144, 24, '', '', '') . $app(40) . '</span>', $s('Con le parti spostate', 'With the parts moved around')],
+    ['<span class="ex" style="gap: 10px">' . $img($brand . 'name', 140, 24, '', '', '') . $app(40) . '</span>', $s('Con le parti spostate', 'With the parts moved around')],
     ['<span class="ex" style="gap: 8px; font-size: 26px; font-weight: 700">' . $lockup(36) . 'Pro</span>', $s('Come nome di un tuo prodotto, per esempio «Sav PDF Viewer Pro»', 'As the name of your own product, for example “Sav PDF Viewer Pro”')],
     ['<span class="ex v">' . $lockup(36) . '<span class="partner">' . $s('Partner ufficiale', 'Official partner') . '</span></span>', $s('Per far credere a una collaborazione o a un sostegno che non c’è', 'To suggest a partnership or support that does not exist')],
     ['<span class="ex v" style="gap: 0">' . $sample . $lockup(32) . $sample . '</span>', $s('Senza spazio intorno', 'Without space around it')],
@@ -62,8 +62,8 @@ page_start(['page' => 'logos', 'title' => t('logos.title'), 'description' => t('
 
         <div<?= $en ?>>
             <p class="soft"><?= $s('Il nome e il logo di Sav PDF Viewer appartengono a Saverio Morelli. Il codice è libero secondo la GNU General Public License v3.0, ma la licenza del codice non dà diritti sul nome e sul logo: queste regole dicono come puoi usarli.', 'The name and logo of Sav PDF Viewer belong to Saverio Morelli. The code is free under the GNU General Public License v3.0, but the licence of the code gives no rights to the name and logo: these rules say how you can use them.') ?></p>
-            <a class="btn" href="/images/brand/sav-pdf-viewer-logos.zip" download><?= $s('Scarica tutti i loghi', 'Download all the logos') ?></a>
-            <p class="soft small"><?= $s('ZIP, 130 KB: tutte le versioni in SVG e PNG, con colori, carattere e link a queste regole.', 'ZIP, 130 KB: every version as SVG and PNG, with the colours, the typeface and the link to these rules.') ?></p>
+            <a class="btn" href="<?= asset('images/brand/sav-pdf-viewer-logos.zip') ?>" download><?= $s('Scarica tutti i loghi', 'Download all the logos') ?></a>
+            <p class="soft small"><?= $s('ZIP, 98 KB: tutte le versioni in SVG e PNG, con colori, carattere e link a queste regole.', 'ZIP, 98 KB: every version as SVG and PNG, with the colours, the typeface and the link to these rules.') ?></p>
         </div>
     </div>
     <?php it_en_notice('logos') ?>
@@ -114,29 +114,29 @@ page_start(['page' => 'logos', 'title' => t('logos.title'), 'description' => t('
             <h3 class="h3"><?= $s('Icona e nome', 'Icon and name') ?></h3>
             <p class="soft"><?= $s('La versione principale: usala quando c’è spazio.', 'The main version: use it when there is room.') ?></p>
         </div>
-        <div class="pr"><?= $tile($img($brand . 'lockup', 376, 88, 'wide'), false, "$light " . $files($brand . 'lockup')) . $tile($img($brand . 'lockup-dark', 376, 88, 'wide'), true, "$dark " . $files($brand . 'lockup-dark')) ?></div>
+        <div class="pr"><?= $tile($img($brand . 'lockup', 391, 88, 'wide'), false, "$light " . $files($brand . 'lockup')) . $tile($img($brand . 'lockup-dark', 391, 88, 'wide'), true, "$dark " . $files($brand . 'lockup-dark')) ?></div>
     </div>
     <div class="vers">
         <div class="ver">
             <div class="vt">
                 <h3 class="h3"><?= $s('Solo icona', 'Icon only') ?></h3>
-                <p class="soft"><?= $s('Per gli spazi piccoli o quadrati: icona di un’app, immagine di un profilo, favicon. Lo stesso file va bene su fondi chiari e scuri.', 'For small or square spaces: an app icon, a profile picture, a favicon. The same file works on light and dark backgrounds.') . ' ' . $files('/images/icon') ?></p>
+                <p class="soft"><?= $s('Per gli spazi piccoli o quadrati: icona di un’app, immagine di un profilo, favicon. Lo stesso file va bene su fondi chiari e scuri.', 'For small or square spaces: an app icon, a profile picture, a favicon. The same file works on light and dark backgrounds.') . ' ' . $files('images/icon') ?></p>
             </div>
-            <div class="pr"><?= $tile($img('/images/icon', 72, 72), false) . $tile($img('/images/icon', 72, 72), true) ?></div>
+            <div class="pr"><?= $tile($img('images/icon', 72, 72), false) . $tile($img('images/icon', 72, 72), true) ?></div>
         </div>
         <div class="ver">
             <div class="vt">
                 <h3 class="h3"><?= $s('Solo nome', 'Name only') ?></h3>
                 <p class="soft"><?= $s('Quando l’icona è già vicina o non c’è posto in altezza, per esempio in una riga di testo.', 'When the icon is already close by or there is no room in height, for example in a line of text.') ?></p>
             </div>
-            <div class="pr"><?= $tile($img($brand . 'name', 180, 30, 'mid'), false, $s('Chiari', 'Light') . ' ' . $files($brand . 'name')) . $tile($img($brand . 'name-dark', 180, 30, 'mid'), true, $s('Scuri', 'Dark') . ' ' . $files($brand . 'name-dark')) ?></div>
+            <div class="pr"><?= $tile($img($brand . 'name', 175, 30, 'mid'), false, $s('Chiari', 'Light') . ' ' . $files($brand . 'name')) . $tile($img($brand . 'name-dark', 175, 30, 'mid'), true, $s('Scuri', 'Dark') . ' ' . $files($brand . 'name-dark')) ?></div>
         </div>
         <div class="ver">
             <div class="vt">
                 <h3 class="h3"><?= $s('Icona a un colore', 'One-colour icon') ?></h3>
                 <p class="soft"><?= $s('Per la stampa a un colore, i timbri e i fondi su cui i colori non si vedono.', 'For one-colour printing, stamps and backgrounds where the colours do not show.') ?></p>
             </div>
-            <div class="pr"><?= $tile($img('/images/icon-monocolor', 72, 72), false, $s('Nero', 'Black') . ' ' . $files('/images/icon-monocolor')) . $tile($img('/images/icon-monocolor-white', 72, 72), true, $s('Bianco', 'White') . ' ' . $files('/images/icon-monocolor-white')) ?></div>
+            <div class="pr"><?= $tile($img('images/icon-monocolor', 72, 72), false, $s('Nero', 'Black') . ' ' . $files('images/icon-monocolor')) . $tile($img('images/icon-monocolor-white', 72, 72), true, $s('Bianco', 'White') . ' ' . $files('images/icon-monocolor-white')) ?></div>
         </div>
     </div>
 </section>
@@ -169,14 +169,14 @@ page_start(['page' => 'logos', 'title' => t('logos.title'), 'description' => t('
 
         </div>
         <figure>
-            <div class="bx"><div><?= $img($brand . 'lockup', 376, 88) ?></div></div>
+            <div class="bx"><div><?= $img($brand . 'lockup', 391, 88) ?></div></div>
             <figcaption class="cap"><?= $s('Lo spazio libero: un quarto dell’altezza dell’icona.', 'The free space: a quarter of the icon’s height.') ?></figcaption>
         </figure>
     </div>
     <div class="tri" id="more">
         <details open>
             <summary><h3 class="h3"><?= $s('Il carattere', 'The typeface') ?></h3><?= icon('down', 18) ?></summary>
-            <p><?= $s('Singo Regular, di Typeguru, tutto in maiuscolo. È un carattere commerciale, non libero: nei file le lettere sono già contorni, quindi usa i file e non riscrivere il nome. Per i testi accanto al logo il sito usa Sofia Sans.', 'Singo Regular, by Typeguru, all in capitals. It is a commercial typeface, not a free one: in the files the letters are already outlines, so use the files and do not retype the name. For text next to the logo the site uses Sofia Sans.') ?></p>
+            <p><?= $s('<a href="' . url('typeface') . '">Sav Cipresso</a>, tutto in maiuscolo: è il carattere disegnato per Sav PDF Viewer, gratuito e libero, e puoi usarlo anche tu. Nel logo, però, lo spazio tra le lettere è regolato apposta: usa i file e non riscrivere il nome. Per i testi accanto al logo il sito usa Sofia Sans.', '<a href="' . url('typeface') . '">Sav Cipresso</a>, all in capitals: it is the typeface drawn for Sav PDF Viewer, free and open, and you can use it too. In the logo, though, the space between the letters is set on purpose: use the files and do not retype the name. For text next to the logo the site uses Sofia Sans.') ?></p>
         </details>
         <details open>
             <summary><h3 class="h3"><?= $s('Il contrasto', 'Contrast') ?></h3><?= icon('down', 18) ?></summary>
@@ -209,7 +209,7 @@ page_start(['page' => 'logos', 'title' => t('logos.title'), 'description' => t('
     <?= $hd($s('Usi sbagliati', 'Wrong uses')) ?>
 
     <ul class="exs"><?php foreach ($bad as $b) echo $example($no, ...$b) ?></ul>
-    <p class="soft"><?= $s('Ultimo aggiornamento: 6 dicembre 2026', 'Last update: 6 December 2026') ?></p>
+    <p class="soft"><?= $s('Ultimo aggiornamento: 1 gennaio 2027. Il logo è stato ridisegnato: se usi i file di prima, sostituiscili con questi.', 'Last update: 1 January 2027. The logo has been redrawn: if you use the earlier files, replace them with these.') ?></p>
 </section>
 </main>
 <?php page_end();

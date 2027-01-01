@@ -17,6 +17,24 @@ $types = ['new', 'improved', 'fixed', 'other'];
     </div>
 </section>
 
+<section class="sheet red look" id="identity">
+    <div>
+        <p><strong><time datetime="2027-01-01"><?= format_date('2027-01-01') ?></time></strong></p>
+        <?= title('h2', 'h2', 'news.look_title') ?>
+
+        <p class="lead"><?= t('news.look_lead') ?></p>
+        <div class="btns">
+            <a class="btn out" href="<?= url('logos') ?>"><?= t('footer.logos') ?></a>
+            <a class="btn out" href="<?= url('typeface') ?>"><?= t('footer.typeface') ?></a>
+        </div>
+    </div>
+    <dl>
+<?php foreach (['site', 'logo', 'typeface', 'design'] as $item): ?>
+        <div><dt><?= t("news.look_$item") ?></dt><dd><?= t("news.look_{$item}_desc") ?></dd></div>
+<?php endforeach ?>
+    </dl>
+</section>
+
 <section class="sheet stack">
     <div class="split">
         <?= title('h2', 'h2', 'news.all_title') ?>

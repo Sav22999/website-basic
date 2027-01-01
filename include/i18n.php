@@ -33,10 +33,11 @@ const PAGES = [
     'privacy' => 'privacy',
     'terms' => 'terms',
     'logos' => 'logos',
+    'typeface' => 'typeface',
 ];
 
 /** Pages whose text exists in Italian and English only: the other languages show the English text with a notice. */
-const PAGES_IT_EN = ['privacy', 'terms', 'logos'];
+const PAGES_IT_EN = ['privacy', 'terms', 'logos', 'typeface'];
 
 function lang(?string $set = null): string
 {

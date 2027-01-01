@@ -2,6 +2,13 @@
  * Sav PDF Viewer website. The page is a stack of sheets on a pink ground, as in a PDF reader.
  * Sizes change at 1000px (tablet) and 719px (phone). Colours: only the variables below, which change in night mode.
  */
+@font-face { /* our own typeface, see fonts/; one weight, so that no browser thickens it by itself */
+    font-family: 'Sav Cipresso';
+    src: url('/fonts/SavCipresso-Regular.woff2?v=1.000') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 :root {
     --ground: #FFBBBB;
     --sheet: #FFFFFF;
@@ -18,8 +25,8 @@
     --side: clamp(20px, 4.7vw, 64px);
     --room: calc(100vw - 2 * var(--gap) - 2 * var(--side));
     --text: 'Sofia Sans', 'Helvetica Neue', Arial, sans-serif;
-    --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
-    --k: 1;
+    --display: 'Sav Cipresso', 'Arial Narrow', sans-serif;
+    --k: 1.12;
     --lh: .92;
     color-scheme: light;
     scrollbar-color: #B41E00 #FFBBBB;
@@ -53,7 +60,7 @@
 :root:lang(zh-CN) { --text: 'Sofia Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif }
 
 /* English text inside those pages */
-.wrap [lang=en] { --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif; --k: 1; --lh: .92 }
+.wrap [lang=en] { --display: 'Sav Cipresso', 'Arial Narrow', sans-serif; --k: 1.12; --lh: .92 }
 
 * { box-sizing: border-box }
 html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
@@ -89,7 +96,7 @@ code { font: 500 .9em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: a
 .h1 { --fs: clamp(64px, 12vw, 168px); letter-spacing: -.01em }
 .h1b { --fs: clamp(60px, 10.4vw, 148px); letter-spacing: -.01em }
 .h2 { --fs: clamp(46px, 6.2vw, 88px) }
-.num { --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif; --k: 1; --lh: .8; --em: 1.7 }
+.num { --display: 'Sav Cipresso', 'Arial Narrow', sans-serif; --k: 1.12; --lh: .8; --em: 1.7 }
 .h3 { font-size: 26px; line-height: 1.2; font-weight: 700 }
 .lead { font-size: clamp(19px, 1.7vw, 22px); color: var(--ink2) }
 .soft { color: var(--ink2) }
@@ -121,7 +128,7 @@ code { font: 500 .9em ui-monospace, Menlo, Consolas, monospace; overflow-wrap: a
 .bypass { padding: 8px 16px; background: #F9C80E; color: #1E1E1E; font-weight: 700; text-align: center }
 .top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; min-height: 76px; background: var(--ground) }
 .logo { margin-inline-end: auto; padding: 10px 0 }
-.logo img { width: 171px; height: 40px }
+.logo img { width: 178px; height: 40px }
 [data-theme=light] .night, [data-theme=dark] .day { display: none }
 .nav { display: flex; align-items: center; gap: clamp(18px, 2vw, 28px); font-weight: 600; font-size: 17px }
 .nav a { padding: 10px 0; text-decoration: none }
@@ -152,12 +159,12 @@ html:not(.js) .theme { display: none }
 
 /* ---------- Home ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 316px; grid-template-areas: ". f" "t f" "p f" "c f" "e f"; grid-template-rows: 1fr auto auto auto 1fr; gap: 0 48px; align-items: center; padding-block: clamp(36px, 4.7vw, 64px) }
-.hero h1 { grid-area: t; --room: calc(100vw - 2 * var(--gap) - 2 * var(--side) - 364px); font-size: min(min(16vw, 30px + 8.2vw, 152px) * min(var(--k) * 1.16, 1), var(--room) / (var(--em) * .99)); line-height: calc(var(--lh) - .02); letter-spacing: -.01em; text-wrap: nowrap }
+.hero h1 { grid-area: t; --room: calc(100vw - 2 * var(--gap) - 2 * var(--side) - 364px); font-size: min(min(16vw, 30px + 8.2vw, 152px) * min(var(--k) * 1.16, 1.12), var(--room) / (var(--em) * .99)); line-height: calc(var(--lh) - .02); letter-spacing: -.01em; text-wrap: nowrap; isolation: isolate }
 .hero .lead { grid-area: p; max-width: 34em; margin: 44px 0 32px }
 .hero .get { grid-area: c; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; line-height: 1.35 }
 .hero .phone { grid-area: f; padding: 8px; border-radius: 44px; background: #1E1E1E; box-shadow: 0 0 0 1px var(--line) }
 .hero .phone img { width: 100%; height: auto; border-radius: 36px }
-.sel { position: relative; display: inline-block; white-space: nowrap; background: linear-gradient(var(--sel), var(--sel)) no-repeat 0 0 / 100% 100%; animation: sel .9s cubic-bezier(.2, .7, .2, 1) }
+.sel { position: relative; z-index: -1; /* behind the commas and tails of the line above */ display: inline-block; white-space: nowrap; background: linear-gradient(var(--sel), var(--sel)) no-repeat 0 0 / 100% 100%; animation: sel .9s cubic-bezier(.2, .7, .2, 1) }
 .sel i { position: absolute; top: 100%; inset-inline-end: 100%; width: .17em; height: .17em; background: var(--accent); border-start-start-radius: 50%; border-end-start-radius: 50%; border-end-end-radius: 50% }
 .sel i + i { inset-inline: 100% auto; border-radius: 0; border-start-end-radius: 50%; border-end-start-radius: 50%; border-end-end-radius: 50%; animation: grip .9s cubic-bezier(.2, .7, .2, 1) }
 [dir=rtl] .sel { background-position: 100% 0 }
@@ -300,6 +307,14 @@ altcha-widget .altcha-error { color: var(--accent); padding: 8px 0 0 }
 .last > * { --room: min(100vw - 2 * var(--gap) - 2 * var(--side), max(46vw - 2 * var(--side), 300px)) }
 .last > div { display: flex; flex-direction: column; align-items: flex-start; gap: 20px }
 .last .num { --fs: clamp(88px, 14vw, 200px); color: var(--accent) }
+.look { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; align-items: start }
+.look > * { --room: min(100vw - 2 * var(--gap) - 2 * var(--side), max(46vw - 2 * var(--side), 300px)) }
+.look > div { display: flex; flex-direction: column; align-items: flex-start; gap: 20px }
+.look .lead { color: inherit }
+.look dl { margin: 0 }
+.look dl div { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .45) }
+.look dt { font-size: 24px; line-height: 1.25; font-weight: 700 }
+.look dd { margin: 4px 0 0 }
 .flts { display: flex; flex-wrap: wrap; gap: 8px }
 .flt { min-height: 44px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 10px; background: transparent; color: inherit; font-weight: 600; font-size: 17px; line-height: 1; cursor: pointer }
 .flt:hover { border-color: var(--ink) }
@@ -339,7 +354,7 @@ html:not(.js) .yb { display: none }
 .give .fees { max-width: 34em }
 .give .push { margin-top: auto }
 .others { display: flex; flex-direction: column; gap: 20px; padding: clamp(48px, 6vw, 88px) var(--side) clamp(24px, 3vw, 40px) }
-.others p { --k: 1; --lh: 1; --fs: clamp(44px, 6.2vw, 88px); --em: 3; --display: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif; display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 4vw, 56px) }
+.others p { --k: 1.12; --lh: 1; --fs: clamp(44px, 6.2vw, 88px); --em: 3; --display: 'Sav Cipresso', 'Arial Narrow', sans-serif; display: flex; flex-wrap: wrap; gap: 12px clamp(28px, 4vw, 56px) }
 .others p a { text-decoration-thickness: .05em; text-underline-offset: .12em }
 
 /* ---------- Privacy and terms ---------- */
@@ -374,8 +389,8 @@ summary::-webkit-details-marker { display: none }
 .tile a, .vt a { display: inline-block; padding: 4px 2px; font-weight: 700; color: var(--accent) }
 .bx { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 170px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; color: #1E1E1E }
 .bx.dk { background: #18181B }
-.wide { width: min(74%, 376px); height: auto }
-.mid { width: 78%; max-width: 180px; height: auto }
+.wide { width: min(74%, 391px); height: auto }
+.mid { width: 78%; max-width: 175px; height: auto }
 .ver { display: flex; flex-direction: column; gap: 18px }
 .vt { display: flex; flex-direction: column; gap: 6px }
 .pr { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
@@ -405,6 +420,29 @@ summary::-webkit-details-marker { display: none }
 .ex .ph { width: 48px; height: 48px; border-radius: 10px; background: #E6D3D0 }
 .ex .partner { padding: 4px 12px; border-radius: 6px; background: #1E1E1E; color: #fff; font-weight: 700 }
 
+/* ---------- Typeface ---------- */
+.cip, .wrap [lang].cip { --display: 'Sav Cipresso', 'Arial Narrow', sans-serif; --k: 1.12; --lh: .92; font-family: var(--display) }
+.hd.big-name { --em: 2.45; --fs: clamp(96px, 20vw, 300px); --lh: .84; flex: 1 1 auto; letter-spacing: -.01em }
+.rules > div > .lead { max-width: 25em }
+.sizer { display: flex; align-items: center; gap: 14px; font-weight: 700 }
+.sizer input { width: clamp(140px, 20vw, 260px); height: 44px; accent-color: var(--accent) }
+.sizer output { min-width: 4em; font-variant-numeric: tabular-nums }
+.write textarea { width: 100%; min-height: 0; padding: .12em .2em .16em; font-size: 120px; line-height: 1; resize: none; overflow: hidden }
+.feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; padding: 0; list-style: none }
+.feats .cip { display: block; margin-bottom: 20px; color: #FFBBBB; font-size: clamp(110px, 15vw, 220px); line-height: .9; white-space: nowrap }
+.feats p { margin-top: 8px; max-width: 24em }
+.sets { display: flex; flex-direction: column; margin: 0 }
+.sets > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: baseline; gap: 12px 40px; padding: 28px 0; border-top: 1px solid var(--line) }
+.sets dt { font-weight: 700; line-height: 1.35 }
+.sets dd { margin: 0; font-size: clamp(38px, 4.4vw, 60px); line-height: 1.24 }
+.sets span { display: inline-block; margin-inline-end: .2em }
+.says { padding: 0; list-style: none }
+.says li { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: baseline; gap: 4px 40px; padding: 18px 0; border-top: 1px solid var(--line) }
+.says .cip { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.1 }
+.code { margin: 0; padding: 20px 22px; border-radius: 12px; background: var(--field); overflow-x: auto; font-size: 16px; line-height: 1.5 }
+.code code { overflow-wrap: normal }
+.stack2 { display: flex; flex-direction: column; gap: 40px }
+
 /* ---------- Error pages ---------- */
 .er { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; align-items: center; min-height: min(760px, calc(100vh - 190px)); padding: clamp(40px, 6vw, 88px) var(--side); background: var(--sheet) }
 .er > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; --room: min(100vw - 2 * var(--gap) - 2 * var(--side), max(56vw - 60px, 260px)) }
@@ -417,6 +455,7 @@ summary::-webkit-details-marker { display: none }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1000px) {
+    .rules { row-gap: 44px }
     .hero { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto 1fr; grid-template-areas: "t t" "p f" "c f"; padding-bottom: 0; overflow: hidden }
     .hero h1 { --room: calc(100vw - 2 * var(--gap) - 2 * var(--side)) }
     .hero .lead { margin: 64px 0 32px }
@@ -452,7 +491,7 @@ summary::-webkit-details-marker { display: none }
 @media (max-width: 719px) {
     html { scroll-padding-top: 84px }
     .top { gap: 0 8px }
-    .logo img { width: 146px; height: 34px }
+    .logo img { width: 151px; height: 34px }
     .count { display: block }
     .scroll .d1 { font-size: 1.6em }
     .js .burger { display: inline-flex }
@@ -465,8 +504,8 @@ summary::-webkit-details-marker { display: none }
     .hero .lead { margin: 40px 0 28px }
     .hero .phone { width: min(300px, 100%); height: 520px; margin: 56px auto 0 }
     .hero .get .btn { width: 100% }
-    .two, .three, .last, .rel, .give, .half, .pair, .main .pr { grid-template-columns: minmax(0, 1fr) }
-    .solo > *, .last > *, .er > div { --room: calc(100vw - 2 * var(--gap) - 2 * var(--side)) }
+    .two, .three, .last, .look, .rel, .give, .half, .pair, .main .pr, .feats, .sets > div, .says li { grid-template-columns: minmax(0, 1fr) }
+    .solo > *, .last > *, .look > *, .er > div { --room: calc(100vw - 2 * var(--gap) - 2 * var(--side)) }
     .why > div { display: block }
     .rows .btn, form .btn, .sent .btns, .sent .btn, .last .btn, .give .btn, .er .btns, .er .btn { width: 100% }
     .qa summary h2 { font-size: 20px }

@@ -18,10 +18,10 @@ function text_em(string $text): float
     foreach (preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY) as $char) {
         if (preg_match('/[\x{1100}-\x{11FF}\x{2E80}-\x{9FFF}\x{AC00}-\x{D7AF}\x{FF00}-\x{FFEF}]/u', $char)) $em += 1;
         elseif (preg_match('/\p{Arabic}/u', $char)) $em += .5;
-        elseif (preg_match('/\p{Cyrillic}/u', $char)) $em += preg_match('/[жмшщыюфдЖМШЩЫЮФД]/u', $char) ? .56 : .41;
-        elseif (preg_match('/[\s.,:;!?’\'ijl|()]/u', $char)) $em += $wide ? .28 : .2;
-        elseif (preg_match('/[mwMW]/', $char)) $em += $wide ? .88 : .56;
-        else $em += $wide ? .6 : .385;
+        elseif (preg_match('/\p{Cyrillic}/u', $char)) $em += preg_match('/[жмшщыюфЖМШЩЫЮФ]/u', $char) ? .49 : .35;
+        elseif (preg_match('/[\s.,:;!?’\'ijl|()]/u', $char)) $em += $wide ? .28 : .16;
+        elseif (preg_match('/[mwMW]/', $char)) $em += $wide ? .88 : .5;
+        else $em += $wide ? .6 : .335;
     }
     return $em;
 }
@@ -65,15 +65,16 @@ function page_langs(string $page): array
 
 /**
  * $m: title, description, page (address without the language; null for the error pages), nav (menu entry to mark),
- *     scripts (files in js/), head (more HTML for the head), counter (sheet number in the top bar)
+ *     scripts (files in js/), head (more HTML for the head), counter (sheet number in the top bar),
+ *     image (name of a social image other than the one of the language, in images/opengraph/) and image_alt
  */
 function page_start(array $m): void
 {
     $page = $m['page'] ?? null;
     $lang = lang();
     $full_title = ($m['title'] ?? '') !== '' ? $m['title'] . ' | Sav PDF Viewer' : 'Sav PDF Viewer | ' . t('meta.home_title');
-    $image = SITE_URL . "/images/opengraph/$lang.jpg"; // 1200x630, with the title of the home page
-    $image_alt = 'Sav PDF Viewer: ' . implode(' ', array_map('t', ['home.h1_1', 'home.h1_2', 'home.h1_3']));
+    $image = SITE_URL . asset('images/opengraph/' . ($m['image'] ?? $lang) . '.jpg'); // 1200x630; one per language, with the title of the home page
+    $image_alt = $m['image_alt'] ?? 'Sav PDF Viewer: ' . implode(' ', array_map('t', ['home.h1_1', 'home.h1_2', 'home.h1_3']));
     // A page that shows the English text points to the English page
     $canonical = $page === null ? null : SITE_URL . url($page, in_array($lang, page_langs($page), true) ? $lang : 'en');
     $nav = $m['nav'] ?? '';
@@ -109,11 +110,12 @@ function page_start(array $m): void
             }
         })(document.documentElement);
     </script>
-    <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
-    <link rel="alternate icon" href="/images/icon.png">
+    <link rel="icon" href="<?= asset('images/icon.svg') ?>" type="image/svg+xml">
+    <link rel="alternate icon" href="<?= asset('images/icon.png') ?>">
+    <link rel="preload" href="/fonts/SavCipresso-Regular.woff2?v=1.000" as="font" type="font/woff2" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&amp;family=Sofia+Sans+Extra+Condensed:wght@800&amp;display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700&amp;display=swap">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
     <link rel="stylesheet" href="<?= asset('images/brand/credit.css') ?>">
     <script src="<?= asset('js/site.js') ?>" defer></script>
@@ -153,8 +155,8 @@ function page_start(array $m): void
 <div class="wrap">
 <header class="top">
     <a class="logo" href="<?= url() ?>" aria-label="<?= t('nav.home') ?>">
-        <img class="day" src="/images/brand/sav-pdf-viewer-lockup.svg" width="171" height="40" alt="">
-        <img class="night" src="/images/brand/sav-pdf-viewer-lockup-dark.svg" width="171" height="40" alt="">
+        <img class="day" src="<?= asset('images/brand/sav-pdf-viewer-lockup.svg') ?>" width="178" height="40" alt="">
+        <img class="night" src="<?= asset('images/brand/sav-pdf-viewer-lockup-dark.svg') ?>" width="178" height="40" alt="">
     </a>
     <nav class="nav" id="nav" aria-label="<?= t('nav.main') ?>">
 <?php foreach (['install', 'help', 'news', 'donate'] as $entry): ?>
@@ -196,6 +198,7 @@ function page_end(): void
         <a href="<?= url('privacy') ?>"><?= t('footer.privacy_policy') ?></a>
         <a href="<?= url('terms') ?>"><?= t('footer.terms') ?></a>
         <a href="<?= url('logos') ?>"><?= t('footer.logos') ?></a>
+        <a href="<?= url('typeface') ?>"><?= t('footer.typeface') ?></a>
         <a href="<?= URL_GITHUB ?>">GitHub</a>
     </nav>
 </footer>

@@ -3,7 +3,7 @@
 function legal_page(string $page, string $description): void
 {
     $text = file_get_contents(__DIR__ . "/../pages/legal/$page-" . lang_it_en() . '.html');
-    $text = str_replace(['{privacy}', '{terms}'], [url('privacy'), url('terms')], $text);
+    $text = str_replace(['{privacy}', '{terms}', '{typeface}'], [url('privacy'), url('terms'), url('typeface')], $text);
     preg_match_all('#<section id="(p\d+)">\s*<h2 class="h3">(\d+)\. (.*?)</h2>#', $text, $sections, PREG_SET_ORDER);
     $index = '<ol' . it_en_attributes() . '>';
     foreach ($sections as [, $id, $number, $name]) $index .= "<li><a href=\"#$id\"><span>$number</span>$name</a></li>";

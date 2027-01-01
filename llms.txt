@@ -47,6 +47,7 @@ Sav PDF Viewer is a paid Android app (€2.49 on Google Play) that opens and rea
 - Help and FAQ: https://www.savpdfviewer.com/en/help/
 - All versions: https://www.savpdfviewer.com/en/news/
 - Name and logo: https://www.savpdfviewer.com/en/logos/
+- Typeface: https://www.savpdfviewer.com/en/typeface/ (Sav Cipresso, the typeface of the titles and logo, by Saverio Morelli: free, SIL Open Font License 1.1, download at https://www.savpdfviewer.com/fonts/sav-cipresso.zip)
 - Source code: https://github.com/Sav22999/sav-pdf-viewer-pro
 - Privacy policy: https://www.savpdfviewer.com/en/privacy/
 - Terms of service: https://www.savpdfviewer.com/en/terms/
