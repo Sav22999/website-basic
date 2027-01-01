@@ -6,6 +6,7 @@ $title = t('terms.title');
 $description = t('meta.terms');
 $canonical_path = "/terms/";
 $selected_menu = "terms";
+include_once($root_path . "/include/release.php");
 include_once($root_path . "/include/header.php");
 
 $_saved_i18n = $i18n;
@@ -23,10 +24,10 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
         }
         ?>
         <div class="lang-tabs">
-            <button type="button" class="lang-tab<?php if ($_default_tab === 'it') echo ' active'; ?>" data-lang="it">
+            <button type="button" class="lang-tab" aria-pressed="<?php echo $_default_tab === 'it' ? 'true' : 'false'; ?>" lang="it" data-lang="it">
                 Italiano
             </button>
-            <button type="button" class="lang-tab<?php if ($_default_tab === 'en') echo ' active'; ?>" data-lang="en">
+            <button type="button" class="lang-tab" aria-pressed="<?php echo $_default_tab === 'en' ? 'true' : 'false'; ?>" lang="en" data-lang="en">
                 English
             </button>
         </div>
@@ -36,8 +37,10 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
         i18n_load("it");
         ?>
         <div class="lang-content<?php if ($_default_tab === 'it') echo ' active'; ?>" data-lang="it">
+            <div class="lang-notice"><?php echo t('terms.binding_note'); ?></div>
+
             <h1><?php echo t('terms.heading'); ?></h1>
-            <p><strong><?php echo t('terms.last_update'); ?></strong> <?php echo t('terms.last_update_date'); ?></p>
+            <p><strong><?php echo t('terms.last_update'); ?></strong> <?php echo legal_date(t('terms.last_update_date')); ?></p>
             <p><?php echo t('terms.intro'); ?></p>
 
             <h2><?php echo t('terms.s1_title'); ?></h2>
@@ -53,6 +56,15 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
 
             <h3><?php echo t('terms.s3_v1_title'); ?></h3>
             <p><?php echo t('terms.s3_v1_text'); ?></p>
+
+            <?php if (released("legal")): ?>
+                <h2 id="apps"><?php echo t('terms.s_apps_title'); ?></h2>
+                <p><?php echo t('terms.s_apps_free'); ?></p>
+                <p><?php echo t('terms.s_apps_subscription'); ?></p>
+                <p><?php echo t('terms.s_apps_renewal'); ?></p>
+                <p><?php echo t('terms.s_apps_end'); ?></p>
+                <p><?php echo t('terms.s_apps_refund'); ?></p>
+            <?php endif; ?>
 
             <h2><?php echo t('terms.s4_title'); ?></h2>
             <p><?php echo t('terms.s4_rate'); ?></p>
@@ -85,6 +97,7 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
             <p><?php echo t('terms.s7_p1'); ?></p>
             <p><?php echo t('terms.s7_p2'); ?></p>
             <p><?php echo t('terms.s7_p3'); ?></p>
+            <p><?php echo t('terms.s7_p4'); ?></p>
 
             <h2><?php echo t('terms.s8_title'); ?></h2>
             <p><?php echo t('terms.s8_text'); ?></p>
@@ -92,6 +105,7 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
             <h2><?php echo t('terms.s9_title'); ?></h2>
             <p><?php echo t('terms.s9_p1'); ?></p>
             <p><?php echo t('terms.s9_p2'); ?></p>
+            <p><?php echo t('terms.s9_p3'); ?></p>
 
             <h2><?php echo t('terms.s10_title'); ?></h2>
             <p><?php echo t('terms.s10_text'); ?></p>
@@ -105,7 +119,7 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
             <div class="lang-notice"><?php echo t('terms.en_disclaimer'); ?></div>
 
             <h1><?php echo t('terms.heading'); ?></h1>
-            <p><strong><?php echo t('terms.last_update'); ?></strong> <?php echo t('terms.last_update_date'); ?></p>
+            <p><strong><?php echo t('terms.last_update'); ?></strong> <?php echo legal_date(t('terms.last_update_date')); ?></p>
             <p><?php echo t('terms.intro'); ?></p>
 
             <h2><?php echo t('terms.s1_title'); ?></h2>
@@ -121,6 +135,15 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
 
             <h3><?php echo t('terms.s3_v1_title'); ?></h3>
             <p><?php echo t('terms.s3_v1_text'); ?></p>
+
+            <?php if (released("legal")): ?>
+                <h2><?php echo t('terms.s_apps_title'); ?></h2>
+                <p><?php echo t('terms.s_apps_free'); ?></p>
+                <p><?php echo t('terms.s_apps_subscription'); ?></p>
+                <p><?php echo t('terms.s_apps_renewal'); ?></p>
+                <p><?php echo t('terms.s_apps_end'); ?></p>
+                <p><?php echo t('terms.s_apps_refund'); ?></p>
+            <?php endif; ?>
 
             <h2><?php echo t('terms.s4_title'); ?></h2>
             <p><?php echo t('terms.s4_rate'); ?></p>
@@ -153,6 +176,7 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
             <p><?php echo t('terms.s7_p1'); ?></p>
             <p><?php echo t('terms.s7_p2'); ?></p>
             <p><?php echo t('terms.s7_p3'); ?></p>
+            <p><?php echo t('terms.s7_p4'); ?></p>
 
             <h2><?php echo t('terms.s8_title'); ?></h2>
             <p><?php echo t('terms.s8_text'); ?></p>
@@ -160,6 +184,7 @@ $_default_tab = ($i18n_lang === "it") ? "it" : "en";
             <h2><?php echo t('terms.s9_title'); ?></h2>
             <p><?php echo t('terms.s9_p1'); ?></p>
             <p><?php echo t('terms.s9_p2'); ?></p>
+            <p><?php echo t('terms.s9_p3'); ?></p>
 
             <h2><?php echo t('terms.s10_title'); ?></h2>
             <p><?php echo t('terms.s10_text'); ?></p>
@@ -172,21 +197,6 @@ $i18n = $_saved_i18n;
 $i18n_lang = $_saved_lang;
 include_once($root_path . "/include/footer.php");
 ?>
-<script src="/js/script.js"></script>
-<script>
-    document.querySelectorAll(".lang-tab").forEach(function (tab) {
-        tab.addEventListener("click", function () {
-            var lang = this.getAttribute("data-lang");
-            document.querySelectorAll(".lang-tab").forEach(function (t) {
-                t.classList.remove("active");
-            });
-            document.querySelectorAll(".lang-content").forEach(function (c) {
-                c.classList.remove("active");
-            });
-            this.classList.add("active");
-            document.querySelector('.lang-content[data-lang="' + lang + '"]').classList.add("active");
-        });
-    });
-</script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>

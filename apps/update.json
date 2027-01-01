@@ -1,0 +1,26 @@
+{
+  "version": "6.0.2",
+  "pub_date": "2027-01-01T05:54:29Z",
+  "platforms": {
+    "darwin-aarch64": {
+      "url": "https://github.com/Sav22999/websites-notes/releases/download/6.0.2-desktop/Notefox-6.0.2-mac.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSblpTS0k5N21WWHdoYStSRGVCOC9pRFE3STRWL09XR0tCaGJFMm9KV1NOalQzSnlkTHNXQXVPdXpuT2IwWTRrQ3Nxb3hYQW5ZTXpHUlV4K1d0emJFVXh2Q0hDa2dTK1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzgyODY2CWZpbGU6Tm90ZWZveC02LjAuMi1tYWMuYXBwLnRhci5negl2ZXJzaW9uOjYuMC4yCjNjdlQyY2hLcDR1Z3B4VGdQWVM0bUZxbnZxTDQ2ZU1vT29LdTBEUzExTXJkcGp5VWFCTm9jMFFMUE8zdXFUa1dVQnlqYTFQNE8xTWY4WnNXTGhTSEJRPT0K"
+    },
+    "darwin-x86_64": {
+      "url": "https://github.com/Sav22999/websites-notes/releases/download/6.0.2-desktop/Notefox-6.0.2-mac.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSblpTS0k5N21WWHdoYStSRGVCOC9pRFE3STRWL09XR0tCaGJFMm9KV1NOalQzSnlkTHNXQXVPdXpuT2IwWTRrQ3Nxb3hYQW5ZTXpHUlV4K1d0emJFVXh2Q0hDa2dTK1FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzgyODY2CWZpbGU6Tm90ZWZveC02LjAuMi1tYWMuYXBwLnRhci5negl2ZXJzaW9uOjYuMC4yCjNjdlQyY2hLcDR1Z3B4VGdQWVM0bUZxbnZxTDQ2ZU1vT29LdTBEUzExTXJkcGp5VWFCTm9jMFFMUE8zdXFUa1dVQnlqYTFQNE8xTWY4WnNXTGhTSEJRPT0K"
+    },
+    "windows-x86_64": {
+      "url": "https://github.com/Sav22999/websites-notes/releases/download/6.0.2-desktop/Notefox-6.0.2-windows.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSblpTS0k5N21WWDk5cEVGK0xDZGZDYUJURU80aytZdEJ1cWVXSmVwZ215R1BLVDczdjZWYWpLL0ZMU1h6QnRUZ2ZqckNIVk4xMHVnUmFJc0xCMSt5Z3dBTGhCTmJkQkE0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzgyODY3CWZpbGU6Tm90ZWZveC02LjAuMi13aW5kb3dzLmV4ZQl2ZXJzaW9uOjYuMC4yCjA3WDRGWGJITExrZzIvSk8xVUhYb3RxQzJlNlpVQUNzUjdWTkY0TElMWmpQL3RWSXJPVHRtNk03N2QxaHcvQnFuM3N2M3hBUUZPdWh5ZHRGcHJnY0J3PT0K"
+    },
+    "linux-x86_64-deb": {
+      "url": "https://github.com/Sav22999/websites-notes/releases/download/6.0.2-desktop/Notefox-6.0.2-linux.deb",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSblpTS0k5N21WWDVwRmFQUXYvMzFVOE9CeVYzZ2NlRWhJKzFCaVJlZXkzVk9uc2ZiMjVqeUVQaTY2blRkSmNIMzZaTTQ3cXFMU0Z4VHdJMitCVW16NUxPZHhMQnhRand3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzgyODY4CWZpbGU6Tm90ZWZveC02LjAuMi1saW51eC5kZWIJdmVyc2lvbjo2LjAuMgp1OThXdm1MRm53ZkFNRnNmL1hMTFNvcmxxWUtWYTdxWU5CdW5rYlZBSVNveDhxTlczeGJ5dnlyZ2VGSHorSlpDaHIrVVg4KzRjeEsyVlNKcjhVZCtDUT09Cg=="
+    },
+    "linux-x86_64-appimage": {
+      "url": "https://github.com/Sav22999/websites-notes/releases/download/6.0.2-desktop/Notefox-6.0.2-linux.AppImage",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSblpTS0k5N21WWDZPaURCQmZTMWxHWEtwWW15UVBrMWRRWFREek43MTZuTHZSTFQyOVlaK1N3UDViOGc4Z1dXRzJNTkdoQmdwS0MvcXJwRTV3T0ZQNHhjSHdsaEJFOHcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NzgyODY5CWZpbGU6Tm90ZWZveC02LjAuMi1saW51eC5BcHBJbWFnZQl2ZXJzaW9uOjYuMC4yCmlZK0lOMFd6UExJdjlxTExKZnJtM3FUR1d2Q1JUblRRRXNqMXd4azhhbWVkaWtjRHNXalUxUklxTDdGQUpNUVBYZURmTXF6cy9UNCtpdE5lYVJySUJnPT0K"
+    }
+  }
+}

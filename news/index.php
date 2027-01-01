@@ -8,26 +8,29 @@ $canonical_path = "/news/";
 $selected_menu = "news";
 include_once($root_path . "/include/header.php");
 
-function render_release_item($text)
+/** One change: its kind as a tag, then the text. */
+function release_change($text)
 {
-    $map = array(
-            "new" => "new", "improved" => "improved", "improvement" => "improved",
-            "fixed" => "fixed", "fix" => "fixed",
-            "changed" => "changed", "updated" => "updated", "update" => "updated"
+    $kinds = array(
+        "new" => array("New", "tag--ok"),
+        "improved" => array("Improved", ""), "improvement" => array("Improved", ""),
+        "changed" => array("Changed", ""),
+        "updated" => array("Updated", "tag--grey"), "update" => array("Updated", "tag--grey"),
+        "fixed" => array("Fixed", "tag--grey"), "fix" => array("Fixed", "tag--grey")
     );
-    $labels = array(
-            "new" => "New", "improved" => "Improved", "fixed" => "Fixed",
-            "changed" => "Changed", "updated" => "Updated"
-    );
-    if (preg_match('/^\[(\w+)\]\s*/', $text, $m)) {
-        $key = strtolower($m[1]);
-        $rest = substr($text, strlen($m[0]));
-        if (isset($map[$key])) {
-            $cls = $map[$key];
-            return '<span class="release-tag release-tag--' . $cls . '">' . $labels[$cls] . '</span>' . htmlspecialchars($rest);
-        }
+    if (preg_match('/^\[(\w+)\]\s*/', $text, $m) && isset($kinds[strtolower($m[1])])) {
+        $kind = $kinds[strtolower($m[1])];
+        return '<span class="tag ' . $kind[1] . '">' . $kind[0] . '</span><span>' . htmlspecialchars(substr($text, strlen($m[0]))) . '</span>';
     }
-    return htmlspecialchars($text);
+    return '<span>' . htmlspecialchars($text) . '</span>';
+}
+
+/** "Release 5.1 – 2 Dec 2026" becomes the version, the date and the year. */
+function release_heading($heading)
+{
+    $parts = explode(" – ", preg_replace('/^Release /', '', $heading), 2);
+    $date = isset($parts[1]) ? $parts[1] : "";
+    return array("version" => $parts[0], "date" => $date, "year" => preg_match('/\d{4}$/', $date, $m) ? $m[0] : "");
 }
 
 $releases = array(
@@ -516,38 +519,63 @@ $releases = array(
                 "[new] First release of the app"
         )),
 );
+include_once($root_path . "/include/releases-6.0.php");
+$releases = array_merge(release_notes_6(), $releases);
+$latest = array_shift($releases);
+$latest_heading = release_heading($latest[0]);
+$years = array();
+foreach ($releases as $release) {
+    $years[release_heading($release[0])["year"]][] = $release;
+}
 ?>
 <body>
 <?php include_once($root_path . "/include/menu.php"); ?>
 
 <main id="main" class="page">
-    <div class="container">
-        <?php i18n_english_only_notice(); ?>
+    <div class="container flow">
         <h1><?php echo te('news.heading'); ?></h1>
-        <p><?php echo te('news.subtitle'); ?></p>
+        <?php i18n_english_only_notice(); ?>
+        <article lang="en" dir="ltr">
+            <div class="release-latest">
+                <h2>Notefox <?php echo htmlspecialchars($latest_heading["version"]); ?></h2>
+                <span class="muted"><?php echo htmlspecialchars($latest_heading["date"]); ?></span>
+            </div>
+            <ul class="changes">
+                <?php foreach ($latest[1] as $change): ?>
+                    <li><?php echo release_change($change); ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </article>
 
-        <div class="stack-sm" style="margin-top: 24px;">
-            <?php foreach ($releases as $release): ?>
-                <div class="accordion-item">
-                    <button class="accordion-trigger" aria-expanded="false">
-                        <?php echo htmlspecialchars($release[0]); ?>
-                    </button>
-                    <div class="accordion-body" aria-hidden="true">
-                        <div class="accordion-content">
-                            <ul>
-                                <?php foreach ($release[1] as $item): ?>
-                                    <li><?php echo render_release_item($item); ?></li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
+        <nav class="years" aria-label="<?php echo te('news.go_to'); ?>">
+            <?php foreach ($years as $year => $list): ?>
+                <a href="#y<?php echo $year; ?>" class="btn btn--secondary"><?php echo $year; ?></a>
             <?php endforeach; ?>
-        </div>
+        </nav>
+
+        <?php foreach ($years as $year => $list): ?>
+            <section class="group" id="y<?php echo $year; ?>">
+                <h2><?php echo $year; ?></h2>
+                <?php foreach ($list as $release): $heading = release_heading($release[0]); ?>
+                    <?php // after a small version the one before it, with the big news, can be read right away ?>
+                    <details class="release"<?php if ($release === $releases[0] && count($latest[1]) < 6) echo " open"; ?>>
+                        <summary>
+                            <strong><?php echo htmlspecialchars($heading["version"]); ?></strong>
+                            <span><?php echo htmlspecialchars($heading["date"]) . " · " . te('news.changes', array("n" => count($release[1]))); ?></span>
+                        </summary>
+                        <ul class="changes" lang="en" dir="ltr">
+                            <?php foreach ($release[1] as $change): ?>
+                                <li><?php echo release_change($change); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </details>
+                <?php endforeach; ?>
+            </section>
+        <?php endforeach; ?>
     </div>
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>
