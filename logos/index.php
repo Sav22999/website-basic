@@ -6,6 +6,7 @@ $title = t('footer.logos') . ' – Notefox';
 $description = "How to use the name and logo of Notefox: what you can do without asking, what you cannot, and the files to download.";
 $canonical_path = "/logos/";
 $selected_menu = "logos";
+$styles = array("/images/brand/credit.css", "/css/logos.css");
 include_once($root_path . "/include/header.php");
 
 $_default_tab = ($i18n_lang === "it") ? "it" : "en";
@@ -45,8 +46,8 @@ $texts = array(
     <div class="container">
         <?php if ($i18n_lang !== "it" && $i18n_lang !== "en") i18n_english_only_notice(); ?>
         <div class="lang-tabs">
-            <button type="button" class="lang-tab<?php if ($_default_tab === 'it') echo ' active'; ?>" data-lang="it">Italiano</button>
-            <button type="button" class="lang-tab<?php if ($_default_tab === 'en') echo ' active'; ?>" data-lang="en">English</button>
+            <button type="button" class="lang-tab" aria-pressed="<?php echo $_default_tab === 'it' ? 'true' : 'false'; ?>" lang="it" data-lang="it">Italiano</button>
+            <button type="button" class="lang-tab" aria-pressed="<?php echo $_default_tab === 'en' ? 'true' : 'false'; ?>" lang="en" data-lang="en">English</button>
         </div>
         <?php foreach ($texts as $l => $x): ?>
             <div class="lang-content<?php if ($_default_tab === $l) echo ' active'; ?>" data-lang="<?php echo $l; ?>" lang="<?php echo $l; ?>">
@@ -70,21 +71,6 @@ $texts = array(
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
-<script>
-    document.querySelectorAll(".lang-tab").forEach(function (tab) {
-        tab.addEventListener("click", function () {
-            var lang = this.getAttribute("data-lang");
-            document.querySelectorAll(".lang-tab").forEach(function (t) {
-                t.classList.remove("active");
-            });
-            document.querySelectorAll(".lang-content").forEach(function (c) {
-                c.classList.remove("active");
-            });
-            this.classList.add("active");
-            document.querySelector('.lang-content[data-lang="' + lang + '"]').classList.add("active");
-        });
-    });
-</script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>

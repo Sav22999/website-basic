@@ -22,75 +22,57 @@ $challenge_json = altcha_create_challenge($hmac_key);
 <?php include_once($root_path . "/include/menu.php"); ?>
 
 <main id="main" class="page">
-    <div class="container">
-        <a href="/help/" class="back-link"><?php echo te('common.back'); ?></a>
+    <div class="container container--wide contact">
+        <div id="contact-form-wrapper">
+            <h1><?php echo te('contact.heading'); ?></h1>
+            <p class="muted"><?php echo te('help.no_answer_desc'); ?></p>
 
-        <div id="contact-form-wrapper" class="auth-card" style="max-width: 560px;">
-            <div class="auth-header">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)"
-                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                    <polyline points="22,6 12,13 2,6"/>
-                </svg>
-                <h1><?php echo te('contact.heading'); ?></h1>
-                <p><?php echo t('contact.subtitle'); ?></p>
-            </div>
+            <form id="contact-form" novalidate>
+                <div id="contact-message" class="form-message hidden2" role="alert"></div>
 
-            <form id="contact-form" class="form-container" novalidate>
-                <div id="contact-message" class="form-message hidden2"></div>
-
-                <input type="text" name="website" tabindex="-1" autocomplete="off"
-                       style="position:absolute;left:-9999px;opacity:0;height:0;width:0;">
+                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+                       class="sr-only">
                 <input type="hidden" name="browser_lang" id="contact-browser-lang">
                 <input type="hidden" name="timezone" id="contact-timezone">
 
-                <div class="form-field">
-                    <label class="form-label" for="contact-name"><?php echo te('contact.name_label'); ?> <span
-                                class="form-hint form-hint--required"><?php echo te('contact.required_hint'); ?></span></label>
-                    <input class="form-input" type="text" id="contact-name" name="name" maxlength="128" required>
+                <div class="form-pair">
+                    <div class="form-field">
+                        <label class="form-label" for="contact-name"><?php echo te('contact.name_label'); ?></label>
+                        <input class="form-input" type="text" id="contact-name" name="name" autocomplete="name" maxlength="128" required>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="contact-email"><?php echo te('contact.email_label'); ?></label>
+                        <input class="form-input" type="email" id="contact-email" name="email" autocomplete="email" maxlength="320" required>
+                    </div>
                 </div>
 
-                <div class="form-field">
-                    <label class="form-label" for="contact-email"><?php echo te('contact.email_label'); ?> <span
-                                class="form-hint form-hint--required"><?php echo te('contact.required_hint'); ?></span></label>
-                    <input class="form-input" type="email" id="contact-email" name="email" maxlength="320" required>
-                </div>
-
-                <div class="form-field">
-                    <label class="form-label" for="contact-topic"><?php echo te('contact.topic_label'); ?> <span
-                                class="form-hint form-hint--required"><?php echo te('contact.required_hint'); ?></span></label>
-                    <select class="form-input" id="contact-topic" name="topic" required>
-                        <option value="" disabled selected>—</option>
-                        <option value="bug"><?php echo te('contact.topic_bug'); ?></option>
-                        <option value="report"><?php echo te('contact.topic_report'); ?></option>
-                        <option value="suggestion"><?php echo te('contact.topic_suggestion'); ?></option>
-                        <option value="donation"><?php echo te('contact.topic_donation'); ?></option>
-                        <option value="pro-features"><?php echo te('contact.topic_pro_features'); ?></option>
-                        <option value="other"><?php echo te('contact.topic_other'); ?></option>
-                    </select>
+                <div class="form-pair">
+                    <div class="form-field">
+                        <label class="form-label" for="contact-topic"><?php echo te('contact.topic_label'); ?></label>
+                        <select class="form-input" id="contact-topic" name="topic" required>
+                            <option value="" disabled hidden selected>—</option>
+                            <option value="bug"><?php echo te('contact.topic_bug'); ?></option>
+                            <option value="report"><?php echo te('contact.topic_report'); ?></option>
+                            <option value="suggestion"><?php echo te('contact.topic_suggestion'); ?></option>
+                            <option value="donation"><?php echo te('contact.topic_donation'); ?></option>
+                            <option value="pro-features"><?php echo te('contact.topic_pro_features'); ?></option>
+                            <option value="other"><?php echo te('contact.topic_other'); ?></option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label class="form-label" for="contact-browser"><?php echo te('contact.browser_label'); ?></label>
+                        <select class="form-input" id="contact-browser" name="browser" required>
+                            <option value="" disabled hidden selected>—</option>
+                            <option value="firefox">Firefox</option>
+                            <option value="chrome">Chrome</option>
+                            <option value="edge">Edge</option>
+                            <option value="other"><?php echo te('contact.topic_other'); ?></option>
+                        </select>
+                    </div>
                 </div>
                 <div class="form-field form-field--conditional" id="topic-other-wrap" style="display:none;">
                     <input class="form-input" type="text" id="contact-topic-other" name="topic_other" maxlength="128"
                            placeholder="<?php echo te('contact.specify_placeholder'); ?>">
-                </div>
-
-                <div class="form-field">
-                    <label class="form-label" for="contact-version"><?php echo te('contact.version_label'); ?> <span
-                                class="form-hint form-hint--optional"><?php echo te('contact.optional_hint'); ?></span></label>
-                    <input class="form-input" type="text" id="contact-version" name="version" maxlength="32"
-                           placeholder="<?php echo te('contact.version_placeholder'); ?>">
-                </div>
-
-                <div class="form-field">
-                    <label class="form-label" for="contact-browser"><?php echo te('contact.browser_label'); ?> <span
-                                class="form-hint form-hint--required"><?php echo te('contact.required_hint'); ?></span></label>
-                    <select class="form-input" id="contact-browser" name="browser" required>
-                        <option value="" disabled selected>—</option>
-                        <option value="firefox">Firefox</option>
-                        <option value="chrome">Chrome</option>
-                        <option value="edge">Edge</option>
-                        <option value="other"><?php echo te('contact.topic_other'); ?></option>
-                    </select>
                 </div>
                 <div class="form-field form-field--conditional" id="browser-other-wrap" style="display:none;">
                     <input class="form-input" type="text" id="contact-browser-other" name="browser_other" maxlength="64"
@@ -98,28 +80,37 @@ $challenge_json = altcha_create_challenge($hmac_key);
                 </div>
 
                 <div class="form-field">
-                    <label class="form-label" for="contact-os"><?php echo te('contact.os_label'); ?> <span
-                                class="form-hint form-hint--optional"><?php echo te('contact.optional_hint'); ?></span></label>
-                    <select class="form-input" id="contact-os" name="os">
-                        <option value="" selected>—</option>
-                        <option value="windows">Windows</option>
-                        <option value="macos">macOS</option>
-                        <option value="linux">Linux</option>
-                        <option value="other"><?php echo te('contact.topic_other'); ?></option>
-                    </select>
-                </div>
-                <div class="form-field form-field--conditional" id="os-other-wrap" style="display:none;">
-                    <input class="form-input" type="text" id="contact-os-other" name="os_other" maxlength="64"
-                           placeholder="<?php echo te('contact.specify_placeholder'); ?>">
-                </div>
-
-                <div class="form-field">
-                    <label class="form-label" for="contact-message-input"><?php echo te('contact.message_label'); ?>
-                        <span class="form-hint form-hint--required"><?php echo te('contact.required_hint'); ?></span></label>
+                    <label class="form-label" for="contact-message-input"><?php echo te('contact.message_label'); ?></label>
                     <textarea class="form-input form-textarea" id="contact-message-input" name="message" rows="6"
                               required></textarea>
-                    <p style="margin: 6px 0 0; font-size: 0.8rem; color: var(--color-text-muted);"><?php echo te('contact.message_lang_hint'); ?></p>
+                    <p class="small muted form-under"><?php echo te('contact.message_lang_hint'); ?></p>
                 </div>
+
+                <details class="more form-more">
+                    <summary><?php echo te('contact.version_label'); ?>, <?php echo te('contact.os_label'); ?>
+                        <span class="form-hint"><?php echo te('contact.optional_hint'); ?></span></summary>
+                    <div class="form-pair">
+                        <div class="form-field">
+                            <label class="form-label" for="contact-version"><?php echo te('contact.version_label'); ?></label>
+                            <input class="form-input" type="text" id="contact-version" name="version" maxlength="32"
+                                   placeholder="<?php echo te('contact.version_placeholder'); ?>">
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="contact-os"><?php echo te('contact.os_label'); ?></label>
+                            <select class="form-input" id="contact-os" name="os">
+                                <option value="" selected>—</option>
+                                <option value="windows">Windows</option>
+                                <option value="macos">macOS</option>
+                                <option value="linux">Linux</option>
+                                <option value="other"><?php echo te('contact.topic_other'); ?></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-field form-field--conditional" id="os-other-wrap" style="display:none;">
+                        <input class="form-input" type="text" id="contact-os-other" name="os_other" maxlength="64"
+                               placeholder="<?php echo te('contact.specify_placeholder'); ?>">
+                    </div>
+                </details>
 
                 <div class="captcha-card">
                     <div class="captcha-main">
@@ -129,7 +120,7 @@ $challenge_json = altcha_create_challenge($hmac_key);
                     </div>
                 </div>
                 <a href="https://altcha.org" target="_blank" rel="noopener" class="captcha-footer">
-                    Protected by
+                    <?php echo te('contact.captcha_by'); ?>
                     <svg class="captcha-footer-logo" width="16" height="16" viewBox="0 0 20 20" fill="none"
                          xmlns="http://www.w3.org/2000/svg">
                         <path d="M2.33955 16.4279C5.88954 20.6586 12.1971 21.2105 16.4279 17.6604C18.4699 15.947 19.6548 13.5911 19.9352 11.1365L17.9886 10.4279C17.8738 12.5624 16.909 14.6459 15.1423 16.1284C11.7577 18.9684 6.71167 18.5269 3.87164 15.1423C1.03163 11.7577 1.4731 6.71166 4.8577 3.87164C8.24231 1.03162 13.2883 1.4731 16.1284 4.8577C16.9767 5.86872 17.5322 7.02798 17.804 8.2324L19.9522 9.01429C19.7622 7.07737 19.0059 5.17558 17.6604 3.57212C14.1104 -0.658624 7.80283 -1.21043 3.57212 2.33956C-0.658625 5.88958 -1.21046 12.1971 2.33955 16.4279Z"
@@ -145,32 +136,46 @@ $challenge_json = altcha_create_challenge($hmac_key);
                 <p class="contact-consent"><?php echo t('contact.consent_text'); ?></p>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn--block" id="contact-submit"
+                    <button type="submit" class="btn btn--large" id="contact-submit"
                             disabled><?php echo te('contact.submit'); ?></button>
                 </div>
             </form>
         </div>
 
-        <div id="contact-success" class="auth-card text-center" style="max-width: 560px; display: none;">
-            <div style="padding: 16px 0 8px;">
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)"
-                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="9 12 11 14 15 10"/>
-                </svg>
-            </div>
-            <h2 style="margin-top: 12px;"><?php echo te('contact.success_title'); ?></h2>
+        <div id="contact-success" class="search-empty-card" role="status" style="display: none;">
+            <?php echo icon("check", 48, "search-empty-icon"); ?>
+            <h2 class="search-empty-title"><?php echo te('contact.success_title'); ?></h2>
             <p id="contact-success-text"></p>
-            <div class="form-actions">
-                <a href="/help/" class="btn"><?php echo te('contact.success_back'); ?></a>
-            </div>
+            <a href="/help/" class="btn btn--secondary"><?php echo te('contact.success_back'); ?></a>
         </div>
+
+        <aside class="contact-side">
+            <h2><?php echo te('contact.before'); ?></h2>
+            <?php foreach (array(
+                array("/help/", icon("help", 32), t('help.card_faq_title'), t('contact.guides_desc')),
+                array("/help/status/", icon("shield", 32), t('errors.service_status'), t('help.card_status_desc')),
+                array("https://t.me/sav_projects/7", '<span class="icon-mask icon-mask--telegram" aria-hidden="true"></span>', "Telegram", t('contact.telegram_desc'))
+            ) as $place): ?>
+                <a href="<?php echo $place[0]; ?>" class="card"<?php if (strpos($place[0], "http") === 0) echo ' target="_blank" rel="noopener"'; ?>>
+                    <span class="card-icon"><?php echo $place[1]; ?></span>
+                    <h3 class="card-title"><?php echo htmlspecialchars($place[2]); ?></h3>
+                    <p class="card-text"><?php echo htmlspecialchars($place[3]); ?></p>
+                </a>
+            <?php endforeach; ?>
+        </aside>
     </div>
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
+<script src="<?php echo asset("/js/select.js"); ?>"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/altcha/dist/altcha.min.js"></script>
+<script type="module">
+    // the box speaks the language of the page: Altcha only has English inside
+    const texts = <?php echo json_encode(array("label" => t('contact.captcha_label'), "verifying" => t('contact.captcha_verifying'), "waitAlert" => t('contact.captcha_verifying'), "verified" => t('contact.captcha_verified'), "error" => t('contact.captcha_error')), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
+    const language = document.documentElement.lang.toLowerCase();
+    if (window.altchaI18n) for (const id of [language, language.split("-")[0]]) window.altchaI18n.set(id, {...window.altchaI18n.get("en"), ...texts});
+</script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         var form = document.getElementById("contact-form");

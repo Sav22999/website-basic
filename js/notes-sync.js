@@ -19,8 +19,7 @@ var NotefoxSync = (function () {
     var DELETED_NOTES_MAX_AGE = 365 * 24 * 60 * 60 * 1000;
     var LEGACY_NOTE_FIELDS = ["notes", "title", "last-update", "content", "tag-colour", "tags-text", "tag-folder", "sticky", "minimized", "pinned", "coords", "sizes", "opacity", "minimized-pos"];
 
-    function nowDateString() {
-        var d = new Date();
+    function formatDate(d) {
         var pad = function (n) {
             return n < 10 ? "0" + n : "" + n;
         };
@@ -28,9 +27,31 @@ var NotefoxSync = (function () {
             " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
     }
 
+    function nowDateString() {
+        return formatDate(new Date());
+    }
+
     function dateToTime(value) {
         var time = value ? new Date(String(value).replace(" ", "T")).getTime() : NaN;
         return isNaN(time) ? 0 : time;
+    }
+
+    /**
+     * Date of a change: now, but never before what is already there. The dates are local, so a
+     * clock which is behind (another time zone is enough) would make the change look like something
+     * old, and the devices would drop it.
+     * @param previous {number} - time of the newest thing which is changed
+     */
+    function dateAfter(previous) {
+        var now = Date.now();
+        return formatDate(new Date(now >= previous ? now : previous + 1000));
+    }
+
+    /** The devices up to 5.1 take a whole url from its newest side: all its notes count */
+    function noteDateString(entry) {
+        return dateAfter(migratedNotes(entry).reduce(function (newest, note) {
+            return Math.max(newest, dateToTime(note && note["last-update"]));
+        }, 0));
     }
 
     /* Identity (same algorithm of the extension) */
@@ -175,10 +196,11 @@ var NotefoxSync = (function () {
     function recordDeleted(snapshot, url, note, id) {
         if (!note || !id) return;
         var deleted = snapshot[DELETED_NOTES_KEY] && typeof snapshot[DELETED_NOTES_KEY] === "object" ? snapshot[DELETED_NOTES_KEY] : {};
+        var known = deleted[url + "\n" + id];
         deleted[url + "\n" + id] = {
             "version": note["last-update"] || "",
             "moves": Number(note["move-count"]) || 0,
-            "at": nowDateString()
+            "at": dateAfter(dateToTime(known && known["at"]))
         };
         snapshot[DELETED_NOTES_KEY] = pruneDeletedNotes(deleted);
     }
@@ -273,6 +295,102 @@ var NotefoxSync = (function () {
         });
     }
 
+    /* One note, found by its id (the position may change while the page is open) */
+
+    /**
+     * Position of a note among the ones shown by the page, or -1
+     */
+    function findNote(snapshot, storeKey, url, id) {
+        var entry = snapshot && snapshot[storeKey] ? snapshot[storeKey][url] : null;
+        if (!entry) return -1;
+        var index = getNoteIds(url, migratedNotes(entry)).indexOf(id);
+        return index - migratedIndex(entry, 0);
+    }
+
+    function getNote(snapshot, storeKey, url, id) {
+        var index = findNote(snapshot, storeKey, url, id);
+        return index < 0 ? null : migratedNotes(snapshot[storeKey][url])[migratedIndex(snapshot[storeKey][url], index)] || null;
+    }
+
+    /**
+     * Type of an entry: 0 global, 1 domain, 2 page (subdomains included), as the extension
+     */
+    function getUrlType(url) {
+        if (url === "**global") return 0;
+        return /^[^:]+:\/\/[^\/]+\/?$/.test(url) ? 1 : 2;
+    }
+
+    function getUrlOrigin(url) {
+        var match = /^([a-z][a-z0-9+.-]*:\/\/[^\/]+)/i.exec(url);
+        return match ? match[1] : "";
+    }
+
+    /**
+     * Change some fields of a note. The other fields, also the unknown ones, stay as they are.
+     * @returns {object|null} - the note, or null when it isn't there anymore
+     */
+    function editNote(snapshot, storeKey, url, id, changes) {
+        var index = findNote(snapshot, storeKey, url, id);
+        if (index < 0) return null;
+        var entry = snapshot[storeKey][url];
+        var note;
+        var date = noteDateString(entry);
+        if (isNewFormat(entry)) {
+            note = entry["all-notes"][index];
+            // from now on its content no longer gives the same id
+            if (!note["note-id"]) note["note-id"] = id;
+        } else {
+            var position = migratedIndex(entry, index);
+            note = position === 0 ? entry : entry["notes-extra"][position - 1];
+        }
+        Object.assign(note, changes);
+        note["last-update"] = date;
+        if (typeof entry.type !== "number") entry.type = getUrlType(url);
+        return note;
+    }
+
+    /**
+     * Add a note to an url. An entry in the old format stays in that format, and a
+     * new one is written as the others: the client which wrote them has to read it.
+     */
+    function addNote(snapshot, storeKey, url, note, type) {
+        if (!snapshot[storeKey] || typeof snapshot[storeKey] !== "object") snapshot[storeKey] = {};
+        var store = snapshot[storeKey];
+        var entry = store[url];
+        if (isNewFormat(entry)) {
+            entry["all-notes"].push(note);
+        } else if (entry) {
+            entry["notes-extra"] = (Array.isArray(entry["notes-extra"]) ? entry["notes-extra"] : []).concat([note]);
+        } else {
+            var kind = typeof type === "number" ? type : getUrlType(url);
+            var urls = Object.keys(store);
+            var domain = kind === 2 ? getUrlOrigin(url) : "";
+            if (storeKey === "websites" && urls.length > 0 && !urls.some(function (key) {
+                return isNewFormat(store[key]);
+            })) {
+                store[url] = Object.assign({}, note, {type: kind, domain: domain});
+            } else {
+                store[url] = {type: kind, domain: domain, "all-notes": [note]};
+            }
+        }
+        return note;
+    }
+
+    /**
+     * Move one note to another url: the devices delete it from the old one
+     * @returns {object|null} - the moved note, or null when it isn't there anymore
+     */
+    function changeNoteUrl(snapshot, storeKey, url, id, newUrl, type) {
+        var index = findNote(snapshot, storeKey, url, id);
+        if (index < 0) return null;
+        var note = removeNote(snapshot[storeKey], url, index);
+        recordDeleted(snapshot, url, note, id);
+        note["note-id"] = id;
+        markMoved(note);
+        note["last-update"] = noteDateString(snapshot[storeKey][newUrl]);
+        return addNote(snapshot, storeKey, newUrl, note, type);
+    }
+
     /* Labels (same registry of the extension) */
 
     function normalizeRegistry(registry) {
@@ -345,6 +463,7 @@ var NotefoxSync = (function () {
             var store = snapshot[key];
             if (!store || typeof store !== "object") return;
             Object.keys(store).forEach(function (url) {
+                var date = noteDateString(store[url]);
                 migratedNotes(store[url]).forEach(function (note) {
                     if (!note || !getNoteAttachments(note).some(function (item) {
                         return item.id === attachmentId;
@@ -352,7 +471,7 @@ var NotefoxSync = (function () {
                     note["attachments"] = getNoteAttachments(note).filter(function (item) {
                         return item.id !== attachmentId;
                     });
-                    note["last-update"] = nowDateString();
+                    note["last-update"] = date;
                     found = true;
                 });
                 //an old entry keeps its primary note at the entry level
@@ -362,7 +481,7 @@ var NotefoxSync = (function () {
                         return item.id !== attachmentId;
                     });
                     if (store[url]["attachments"].length !== before) {
-                        store[url]["last-update"] = nowDateString();
+                        store[url]["last-update"] = date;
                         found = true;
                     }
                 }
@@ -373,6 +492,7 @@ var NotefoxSync = (function () {
 
     return {
         nowDateString: nowDateString,
+        noteDateString: noteDateString,
         hashNoteText: hashNoteText,
         getNoteIds: getNoteIds,
         migratedNotes: migratedNotes,
@@ -382,6 +502,13 @@ var NotefoxSync = (function () {
         moveNote: moveNote,
         recordUrlChange: recordUrlChange,
         recordEntryDeleted: recordEntryDeleted,
+        getNoteIdAt: getNoteIdAt,
+        findNote: findNote,
+        getNote: getNote,
+        getUrlType: getUrlType,
+        editNote: editNote,
+        addNote: addNote,
+        changeNoteUrl: changeNoteUrl,
         addLabels: addLabels,
         getRegistryLabels: getRegistryLabels,
         getNoteAttachments: getNoteAttachments,

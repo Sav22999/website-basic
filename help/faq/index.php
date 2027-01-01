@@ -3,6 +3,7 @@ include_once($_SERVER['DOCUMENT_ROOT'] . "/root-path.php");
 global $root_path, $path;
 $title = "Guides & FAQ – Notefox";
 $selected_menu = "help";
+include_once($root_path . "/include/release.php");
 include_once($root_path . "/include/header.php");
 ?>
 <body>
@@ -26,14 +27,14 @@ include_once($root_path . "/include/header.php");
         </div>
 
         <div id="faq-sections">
-            <div class="faq-section">
+            <div class="faq-section" id="getting-started">
                 <h2>Getting started</h2>
                 <ul class="link-list">
-                    <li class="link-list-item" data-search="notefox account how works login signup"><a
+                    <li class="link-list-item" data-search="notefox account how works login signup password sync"><a
                                 href="/help/notefox-account/" class="link-list-link">How the Notefox Account
                             works</a>
                     </li>
-                    <li class="link-list-item" data-search="notefox account v2 sav account what's new"><a
+                    <li class="link-list-item" data-search="notefox account v2 sav account what's new password two-factor code"><a
                                 href="/help/notefox-account-v2/" class="link-list-link">Notefox Account v2 (Sav
                             Account)</a></li>
                     <li class="link-list-item" data-search="account verification email code confirm signup"><a
@@ -47,7 +48,7 @@ include_once($root_path . "/include/header.php");
                 </ul>
             </div>
 
-            <div class="faq-section">
+            <div class="faq-section" id="features">
                 <h2>Features</h2>
                 <ul class="link-list">
                     <li class="link-list-item" data-search="manage notes web browser online view download"><a
@@ -76,9 +77,17 @@ include_once($root_path . "/include/header.php");
                 </ul>
             </div>
 
-            <div class="faq-section">
+            <div class="faq-section" id="versions">
                 <h2>Version highlights</h2>
                 <ul class="link-list">
+                    <?php if (released("addon")): ?>
+                        <li class="link-list-item" data-search="notefox 6.0 overview new version features coloured text sticky devices export"><a
+                                    href="/help/notefox-6.0/" class="link-list-link"><?php echo te('v6.title'); ?></a></li>
+                    <?php endif; ?>
+                    <?php if (released("any")): ?>
+                        <li class="link-list-item" data-search="apps iphone ipad android safari mac windows linux subscription price free"><a
+                                    href="/apps/" class="link-list-link"><?php echo te('apps.see_all'); ?></a></li>
+                    <?php endif; ?>
                     <li class="link-list-item"
                         data-search="notefox 5.0 overview new version features free pro web edit"><a
                                 href="/help/notefox-5.0/" class="link-list-link">Notefox 5.0 &mdash; What's
@@ -96,7 +105,7 @@ include_once($root_path . "/include/header.php");
                 </ul>
             </div>
 
-            <div class="faq-section">
+            <div class="faq-section" id="troubleshooting">
                 <h2>Troubleshooting</h2>
                 <ul class="link-list">
                     <li class="link-list-item" data-search="download error logs file"><a
@@ -118,7 +127,7 @@ include_once($root_path . "/include/header.php");
                 </ul>
             </div>
 
-            <div class="faq-section">
+            <div class="faq-section" id="advanced">
                 <h2>Advanced</h2>
                 <ul class="link-list">
                     <li class="link-list-item" data-search="translate language crowdin"><a href="/help/translate/"
@@ -166,6 +175,6 @@ include_once($root_path . "/include/header.php");
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>

@@ -43,6 +43,6 @@ include_once($root_path . "/include/header.php");
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>

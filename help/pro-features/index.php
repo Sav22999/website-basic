@@ -35,85 +35,26 @@ include_once($root_path . "/include/header.php");
 
         <h2>What is included</h2>
 
-        <style>
-            .pro-features-list {
-                list-style: none;
-                padding: 0;
-                margin: 20px 0;
-            }
-
-            .pro-feature-item {
-                display: flex;
-                gap: 14px;
-                padding: 16px;
-                background: var(--color-surface);
-                border: 1px solid var(--color-border);
-                border-radius: var(--radius-md);
-                margin-bottom: 10px;
-            }
-
-            .pro-feature-icon {
-                flex-shrink: 0;
-                color: var(--color-primary);
-                margin-top: 2px;
-            }
-
-            .pro-feature-title {
-                font-weight: 600;
-                margin-bottom: 4px;
-            }
-
-            .pro-feature-desc {
-                font-size: 0.875rem;
-                color: var(--color-text-muted);
-                line-height: 1.5;
-                margin: 0;
-            }
-        </style>
-
-        <ul class="pro-features-list">
-            <li class="pro-feature-item">
-                <svg class="pro-feature-icon" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                </svg>
-                <div>
-                    <div class="pro-feature-title">Sync history</div>
-                    <p class="pro-feature-desc">
-                        Keep previous versions of your synced notes on the server. If you accidentally delete or
-                        overwrite a note, you can go back and download an earlier version.
-                    </p>
+        <ul class="rows">
+            <li>
+                <?php echo icon("clock", 22); ?>
+                <div class="row-text">
+                    <strong>Sync history</strong>
+                    <span>Keep previous versions of your synced notes on the server. If you accidentally delete or overwrite a note, you can go back and download an earlier version.</span>
                 </div>
             </li>
-            <li class="pro-feature-item">
-                <svg class="pro-feature-icon" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
-                <div>
-                    <div class="pro-feature-title">View and edit notes from the web</div>
-                    <p class="pro-feature-desc">
-                        View and edit your synced notes directly from the Notefox website, without the browser
-                        extension. Useful when you are on a device where the extension is not available. Browse
-                        all your notes with search and sorting, and edit them with the full set of features:
-                        rich text formatting, tags, colours, and folders.
-                    </p>
+            <li>
+                <?php echo icon("website", 22); ?>
+                <div class="row-text">
+                    <strong>View and edit notes from the web</strong>
+                    <span>View and edit your synced notes directly from the Notefox website, without the browser extension. Useful when you are on a device where the extension is not available. Browse all your notes with search and sorting, and edit them with the full set of features: rich text formatting, tags, colours, and folders.</span>
                 </div>
             </li>
-            <li class="pro-feature-item">
-                <svg class="pro-feature-icon" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon
-                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                </svg>
-                <div>
-                    <div class="pro-feature-title">More to come</div>
-                    <p class="pro-feature-desc">
-                        New advanced features will be added over time and they will automatically become
-                        available to all users &mdash; no extra steps needed.
-                    </p>
+            <li>
+                <?php echo icon("star", 22); ?>
+                <div class="row-text">
+                    <strong>More to come</strong>
+                    <span>New advanced features will be added over time and they will automatically become available to all users &mdash; no extra steps needed.</span>
                 </div>
             </li>
         </ul>
@@ -152,16 +93,16 @@ include_once($root_path . "/include/header.php");
             <strong>Stripe</strong> as the payment method (credit card or SEPA direct debit) to ensure that
             almost the entire amount directly reaches the project, thanks to Stripe's lower processing fees.
         </p>
-        <p class="text-center">
+        <div class="btn-group">
             <a href="https://liberapay.com/Sav22999/donate" class="btn" target="_blank" rel="noopener">Donate on
                 LiberaPay</a>
-        </p>
+        </div>
 
         <p>
             If you have questions or want to get in touch with the developer, you can do so through
             one of these channels:
         </p>
-        <div class="btn-group text-center">
+        <div class="btn-group">
             <a href="https://t.me/sav_projects/7" class="btn" target="_blank" rel="noopener">Telegram</a>
             <a href="/contact/" class="btn btn--secondary">Email</a>
         </div>
@@ -178,6 +119,6 @@ include_once($root_path . "/include/header.php");
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>

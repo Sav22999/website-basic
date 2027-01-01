@@ -2,16 +2,17 @@
 
 > Notefox is a free, open-source browser extension that lets you take notes on any website.
 
-Notefox allows users to create, manage, and sync notes directly linked to web pages. Notes are stored locally in the browser and can optionally be synced across devices with end-to-end encryption via a free account. The extension is available for Firefox, Google Chrome, and Microsoft Edge.
+Notefox allows users to create, manage, and sync notes directly linked to web pages. Notes are stored locally in the browser and can optionally be synced across devices via a free account, encrypted at rest on the server. The extension is available for Firefox, Google Chrome, and Microsoft Edge. There is also a free app for Mac, Windows and Linux.
 
 ## Key facts
 
-- Type: Browser extension (WebExtension)
-- Price: Free and open-source (GPL-3.0)
+- Type: Browser extension (WebExtension), and app for computers
+- Price: Free and open-source (MPL-2.0)
 - Author: Saverio Morelli
 - Browsers: Firefox, Chrome, Edge
+- Mac, Windows, Linux: free app, downloaded from https://www.notefox.eu/apps/
 - Languages: English, Italian, French, German, Spanish, Russian, Portuguese (BR), Portuguese (PT), Polish, Chinese (Simplified), Japanese, Arabic, Dutch
-- Sync: Optional, end-to-end encrypted (AES-256), revision-based conflict detection
+- Sync: Optional, encrypted at rest on the server (AES-256), revision-based conflict detection
 - Account system: Email-based with OTP verification
 - Data stored: Notes are stored locally in the browser; synced data is encrypted at rest on the server
 
@@ -22,7 +23,7 @@ Notefox allows users to create, manage, and sync notes directly linked to web pa
 - Rich text formatting
 - Search through all notes
 - Optional cloud sync across devices
-- End-to-end encryption for synced data
+- Synced data encrypted at rest with a key protected by the password of the account
 - Multi-browser support
 - Open-source codebase on GitHub
 - No ads, no tracking
@@ -31,6 +32,7 @@ Notefox allows users to create, manage, and sync notes directly linked to web pa
 
 - Website: https://www.notefox.eu/
 - Install: https://www.notefox.eu/install/
+- Apps: https://www.notefox.eu/apps/
 - GitHub: https://github.com/Sav22999/websites-notes
 - API docs: https://www.notefox.eu/docs/
 - Privacy policy: https://www.notefox.eu/privacy/

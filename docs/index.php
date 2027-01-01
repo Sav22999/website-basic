@@ -10,281 +10,56 @@ include_once($root_path . "/include/header.php");
 ?>
 <body>
 <?php include_once($root_path . "/include/menu.php"); ?>
-
 <main id="main" class="page">
-    <div class="container">
+    <div class="container container--wide with-side" lang="en">
+        <nav class="side-nav" aria-label="Contents">
+            <details open>
+                <summary>Contents</summary>
+                <div>
+                    <strong>Contents</strong>
+                    <a href="#overview">Overview</a>
+                    <a href="#authentication">Authentication</a>
+                    <a href="#conventions">Conventions</a>
+                    <a href="#errors">Error codes</a>
+                    <a href="#ep-status">Status</a>
+                    <a href="#ep-signup">Signup</a>
+                    <a href="#ep-login">Login</a>
+                    <a href="#ep-otp">Two-factor authentication</a>
+                    <a href="#ep-sync">Sync &amp; Data</a>
+                    <a href="#ep-account">Account management</a>
+                    <a href="#ep-diagnostics">Diagnostics</a>
+                    <a href="#rate-limits">Rate limits</a>
+                    <a href="#encryption">Encryption model</a>
+                </div>
+            </details>
+        </nav>
+        <script>
+            // open next to the text; closed where it is above it
+            (function () {
+                var contents = document.querySelector(".side-nav details");
+                var narrow = window.matchMedia("(max-width: 960px)");
+
+                function follow() {
+                    contents.open = !narrow.matches;
+                }
+
+                follow();
+                if (narrow.addEventListener) narrow.addEventListener("change", follow);
+                contents.addEventListener("click", function (event) {
+                    if (narrow.matches && event.target.closest("a")) contents.open = false;
+                });
+                document.addEventListener("click", function (event) {
+                    if (narrow.matches && !contents.contains(event.target)) contents.open = false;
+                });
+            })();
+        </script>
+
+        <div class="docs">
         <a href="/help/" class="back-link">Back to Help</a>
         <?php i18n_english_only_notice(); ?>
+        <h1>API Documentation</h1>
+        <p class="lead">Sav Account API v2 &mdash; the REST API that powers Notefox sync, accounts, and data management.</p>
 
-        <style>
-            .docs-header {
-                margin-bottom: 32px;
-            }
-
-            .docs-header p {
-                color: var(--color-text-muted);
-            }
-
-            .docs-badge {
-                display: inline-block;
-                font-size: 0.75rem;
-                font-weight: 600;
-                padding: 2px 10px;
-                border-radius: var(--radius-pill);
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                vertical-align: middle;
-                margin-right: 8px;
-            }
-
-            .docs-badge--get {
-                background: rgba(40, 167, 69, 0.15);
-                color: #69c46d;
-            }
-
-            .docs-badge--post {
-                background: rgba(66, 133, 244, 0.15);
-                color: #6fa8f5;
-            }
-
-            .docs-endpoint-path {
-                font-family: monospace;
-                font-size: 0.9375rem;
-                font-weight: 600;
-            }
-
-            .docs-toc {
-                background: var(--color-surface);
-                border: 1px solid var(--color-border);
-                border-radius: var(--radius-md);
-                padding: 20px 24px;
-                margin-bottom: 32px;
-            }
-
-            .docs-toc h2 {
-                font-size: 1rem;
-                margin: 0 0 12px;
-            }
-
-            .docs-toc ul {
-                list-style: none;
-                margin: 0;
-                padding: 0;
-            }
-
-            .docs-toc li {
-                margin-bottom: 6px;
-            }
-
-            .docs-toc a {
-                color: var(--color-primary);
-                text-decoration: none;
-                font-size: 0.9375rem;
-            }
-
-            .docs-toc a:hover {
-                text-decoration: underline;
-            }
-
-            .docs-section {
-                margin-top: 56px;
-                padding-top: 32px;
-                border-top: 1px solid var(--color-border);
-            }
-
-            .docs-section:first-of-type {
-                border-top: none;
-                margin-top: 32px;
-                padding-top: 0;
-            }
-
-            .docs-section > h2 {
-                margin-bottom: 20px;
-            }
-
-            .docs-section > p {
-                margin-bottom: 16px;
-            }
-
-            .docs-card {
-                background: var(--color-surface);
-                border: 1px solid var(--color-border);
-                border-radius: var(--radius-md);
-                padding: 24px;
-                margin-bottom: 24px;
-            }
-
-            .docs-card h4 {
-                margin: 0 0 10px;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                flex-wrap: wrap;
-            }
-
-            .docs-card > p {
-                margin: 0 0 12px;
-                color: var(--color-text-muted);
-                font-size: 0.9375rem;
-            }
-
-            .docs-card > p:last-child {
-                margin-bottom: 0;
-            }
-
-            .docs-label {
-                font-size: 0.8125rem;
-                font-weight: 600;
-                color: var(--color-text-muted);
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                margin: 32px 0 8px;
-                padding-top: 16px;
-                border-top: 1px solid var(--color-border);
-            }
-
-            .docs-label:first-child {
-                margin-top: 0;
-                padding-top: 0;
-                border-top: none;
-            }
-
-            pre.docs-code {
-                background: var(--color-surface-raised);
-                border: 1px solid var(--color-border);
-                border-radius: var(--radius-sm);
-                padding: 14px 16px;
-                overflow-x: auto;
-                font-size: 0.8125rem;
-                line-height: 1.6;
-                margin: 6px 0 0;
-            }
-
-            code {
-                background: var(--color-surface-raised);
-                padding: 2px 6px;
-                border-radius: 4px;
-                font-size: 0.875em;
-            }
-
-            pre.docs-code code {
-                background: none;
-                padding: 0;
-                border-radius: 0;
-            }
-
-            .docs-table {
-                width: 100%;
-                border-collapse: collapse;
-                font-size: 0.875rem;
-                margin: 6px 0 0;
-            }
-
-            .docs-table th, .docs-table td {
-                text-align: left;
-                padding: 8px 12px;
-                border: 1px solid var(--color-border);
-            }
-
-            .docs-table th {
-                background: var(--color-surface);
-                font-weight: 600;
-                font-size: 0.8125rem;
-                text-transform: uppercase;
-                letter-spacing: 0.3px;
-            }
-
-            .docs-table tr:nth-child(even) td {
-                background: var(--color-surface);
-            }
-
-            .docs-table code {
-                font-size: 0.8125rem;
-            }
-
-            .docs-field-list {
-                margin: 6px 0 0;
-                padding: 0;
-                list-style: none;
-            }
-
-            .docs-field-list li {
-                padding: 6px 0;
-                border-bottom: 1px solid var(--color-border);
-                font-size: 0.9375rem;
-            }
-
-            .docs-field-list li:last-child {
-                border-bottom: none;
-            }
-
-            .docs-field-name {
-                font-family: monospace;
-                font-weight: 600;
-            }
-
-            .docs-field-type {
-                color: var(--color-text-muted);
-                font-size: 0.8125rem;
-            }
-
-            .docs-field-opt {
-                color: var(--color-text-muted);
-                font-size: 0.75rem;
-                font-style: italic;
-            }
-
-            .docs-errors {
-                display: inline;
-            }
-
-            .docs-errors code {
-                margin-right: 4px;
-            }
-
-            @media (max-width: 640px) {
-                .docs-card {
-                    padding: 16px;
-                }
-
-                pre.docs-code {
-                    padding: 12px;
-                    font-size: 0.75rem;
-                }
-
-                .docs-table {
-                    font-size: 0.8125rem;
-                }
-
-                .docs-table th, .docs-table td {
-                    padding: 6px 8px;
-                }
-            }
-        </style>
-
-        <div class="docs-header">
-            <h1>API Documentation</h1>
-            <p>Sav Account API v2 &mdash; the REST API that powers Notefox sync, accounts, and data management.</p>
-        </div>
-
-        <div class="docs-toc">
-            <h2>Contents</h2>
-            <ul>
-                <li><a href="#overview">Overview</a></li>
-                <li><a href="#authentication">Authentication</a></li>
-                <li><a href="#conventions">Conventions</a></li>
-                <li><a href="#errors">Error codes</a></li>
-                <li><a href="#ep-status">Endpoints: Status</a></li>
-                <li><a href="#ep-signup">Endpoints: Signup</a></li>
-                <li><a href="#ep-login">Endpoints: Login</a></li>
-                <li><a href="#ep-otp">Endpoints: Two-factor authentication</a></li>
-                <li><a href="#ep-sync">Endpoints: Sync &amp; Data</a></li>
-                <li><a href="#ep-account">Endpoints: Account management</a></li>
-                <li><a href="#ep-diagnostics">Endpoints: Diagnostics</a></li>
-                <li><a href="#rate-limits">Rate limits</a></li>
-                <li><a href="#encryption">Encryption model</a></li>
-            </ul>
-        </div>
 
         <!-- Overview -->
         <section class="docs-section" id="overview">
@@ -468,7 +243,7 @@ include_once($root_path . "/include/header.php");
                     <tr>
                         <td><code>430</code></td>
                         <td>409</td>
-                        <td>Encryption key unavailable for this account</td>
+                        <td>Encryption key unavailable for this account, or saved data that cannot be decrypted</td>
                     </tr>
                     <tr>
                         <td><code>431</code></td>
@@ -1067,6 +842,11 @@ include_once($root_path . "/include/header.php");
   }
 }</code></pre>
 
+                <p>If the current data exists but cannot be decrypted, the answer is <code>430</code> instead of
+                    <code>409</code> and nothing is written: keep your own data and revision, and do not send them again
+                    with the revision of the server. In a <code>409</code>, <code>"data": null</code> only comes with
+                    <code>"revision": 0</code> (nothing saved yet).</p>
+
                 <p class="docs-label">Errors</p>
                 <p class="docs-errors"><code>400</code> <code>407</code> <code>409</code> <code>430</code></p>
             </div>
@@ -1438,8 +1218,10 @@ include_once($root_path . "/include/header.php");
             <div class="docs-card">
                 <h4><span class="docs-badge docs-badge--post">POST</span> <span class="docs-endpoint-path">/error-logs/insert</span>
                 </h4>
-                <p>Submit client error logs. No authentication required. Rate limited per IP. Length limits on every
-                    field.</p>
+                <p>Submit client error logs. No authentication required. Rate limited per IP. Many of them can
+                    be sent together in <code>error-logs</code>: the equal ones are saved as one, with how many times
+                    they happened, and at most the 200 most recent ones are kept. One log never stops the others:
+                    without a text it is dropped, what is too long is cut, a missing or wrong date becomes now.</p>
 
                 <p class="docs-label">Request body</p>
                 <pre class="docs-code"><code>{
@@ -1462,8 +1244,8 @@ include_once($root_path . "/include/header.php");
                                 class="docs-field-opt">max 65535</span> &mdash; Error message or stack trace.
                     </li>
                     <li><span class="docs-field-name">url</span> <span class="docs-field-type">string</span> <span
-                                class="docs-field-opt">optional, max 1000</span> &mdash; URL of the page where the error
-                        occurred.
+                                class="docs-field-opt">optional</span> &mdash; Address of the page where the error
+                        occurred. Only its site is saved.
                     </li>
                     <li><span class="docs-field-name">notefox-version</span> <span class="docs-field-type">string</span>
                         <span class="docs-field-opt">optional, max 20</span> &mdash; Extension version.
@@ -1471,6 +1253,10 @@ include_once($root_path . "/include/header.php");
                     <li><span class="docs-field-name">anonymous-userid</span> <span
                                 class="docs-field-type">string</span> <span
                                 class="docs-field-opt">optional, max 50</span> &mdash; Anonymous client identifier.
+                    </li>
+                    <li><span class="docs-field-name">count</span> <span class="docs-field-type">integer</span> <span
+                                class="docs-field-opt">optional, 1&ndash;100000</span> &mdash; How many times the same
+                        error happened.
                     </li>
                 </ul>
 
@@ -1481,8 +1267,10 @@ include_once($root_path . "/include/header.php");
             <div class="docs-card">
                 <h4><span class="docs-badge docs-badge--post">POST</span> <span class="docs-endpoint-path">/telemetry/insert</span>
                 </h4>
-                <p>Submit client telemetry data. No authentication required. Rate limited per IP. Length limits on every
-                    field.</p>
+                <p>Submit client telemetry data. No authentication required. Rate limited per IP. Many events
+                    can be sent together in <code>telemetry</code>: at most the 1000 most recent ones are kept. One
+                    event never stops the others: without a required field it is dropped, what is too long is cut, a
+                    missing or wrong date becomes now.</p>
 
                 <p class="docs-label">Request body</p>
                 <pre class="docs-code"><code>{
@@ -1523,7 +1311,8 @@ include_once($root_path . "/include/header.php");
                         action.
                     </li>
                     <li><span class="docs-field-name">url</span> <span class="docs-field-type">string</span> <span
-                                class="docs-field-opt">optional, max 65535</span> &mdash; Page URL when the event fired.
+                                class="docs-field-opt">optional</span> &mdash; Address of the page when the event
+                        fired. Only its site is saved.
                     </li>
                     <li><span class="docs-field-name">browser</span> <span class="docs-field-type">string</span> <span
                                 class="docs-field-opt">max 20</span> &mdash; Browser name.
@@ -1663,11 +1452,87 @@ token ──AES-256-CBC──&gt; password                                      
                 </li>
             </ul>
         </section>
-
+        </div>
     </div>
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
+<script>
+    // mark in the contents the section that is on the screen
+    (function () {
+        var nav = document.querySelector(".side-nav");
+        var links = Array.from(nav.querySelectorAll("a"));
+        var sections = links.map(function (link) {
+            return document.querySelector(link.getAttribute("href"));
+        });
+        var marked = -1;
+        // the section opened with its link: the last ones may be too short to reach the top of the page
+        var asked = -1;
+
+        function ask(hash) {
+            asked = links.findIndex(function (link) {
+                return link.getAttribute("href") === hash;
+            });
+        }
+
+        function current() {
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                var visible = asked !== -1 && sections[asked].getBoundingClientRect().top < window.innerHeight;
+                return visible ? asked : sections.length - 1;
+            }
+            // where the browser stops a section opened with its link, and a little below
+            var line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)
+                + (parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0) + 24;
+            var index = 0;
+            sections.forEach(function (section, i) {
+                if (section.getBoundingClientRect().top <= line) index = i;
+            });
+            return index;
+        }
+
+        // the contents scroll by themselves on a low screen: the marked link stays in sight
+        function reveal(link) {
+            [nav, nav.querySelector("details > div")].forEach(function (box) {
+                if (box.scrollHeight <= box.clientHeight) return;
+                var inside = link.getBoundingClientRect();
+                var frame = box.getBoundingClientRect();
+                if (inside.top < frame.top + 8) box.scrollTop += inside.top - frame.top - 8;
+                else if (inside.bottom > frame.bottom - 8) box.scrollTop += inside.bottom - frame.bottom + 8;
+            });
+        }
+
+        function mark() {
+            var index = current();
+            if (index === marked) return;
+            marked = index;
+            links.forEach(function (link, i) {
+                if (i === index) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current");
+            });
+            reveal(links[index]);
+        }
+
+        links.forEach(function (link) {
+            link.addEventListener("click", function () {
+                ask(link.getAttribute("href"));
+                mark();
+            });
+        });
+        ["wheel", "touchmove", "keydown"].forEach(function (type) {
+            window.addEventListener(type, function () {
+                asked = -1;
+            }, {passive: true});
+        });
+        window.addEventListener("hashchange", function () {
+            ask(location.hash);
+            mark();
+        });
+        window.addEventListener("scroll", mark, {passive: true});
+        window.addEventListener("resize", mark);
+        window.addEventListener("load", mark);
+        ask(location.hash);
+        mark();
+    })();
+</script>
 </body>
 </html>

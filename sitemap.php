@@ -14,6 +14,15 @@ $pages = array(
         array("path" => "/docs/", "priority" => "0.6", "changefreq" => "monthly"),
         array("path" => "/contact/", "priority" => "0.5", "changefreq" => "monthly"),
 );
+include_once(__DIR__ . "/root-path.php");
+include_once($root_path . "/include/i18n.php");
+include_once($root_path . "/include/release.php");
+if (released("any")) {
+    $pages[] = array("path" => "/apps/", "priority" => "0.9", "changefreq" => "monthly");
+}
+if (released("addon")) {
+    $pages[] = array("path" => "/help/notefox-6.0/", "priority" => "0.7", "changefreq" => "monthly");
+}
 $english_only_pages = array(
         array("path" => "/privacy/", "priority" => "0.3", "changefreq" => "yearly"),
         array("path" => "/terms/", "priority" => "0.3", "changefreq" => "yearly"),

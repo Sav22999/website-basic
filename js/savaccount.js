@@ -1,7 +1,7 @@
 /**
  * Notefox Account ("my/*" pages) - "Continue with SavAccount".
  *
- * Needs js/account.js. The texts come from the page (include/savaccount.php).
+ * Needs js/account.js.
  *
  * The sign-in belongs to the tab that started it: the secret of the flow stays
  * in its sessionStorage, so a callback URL opened anywhere else is worthless.
@@ -11,11 +11,7 @@ var NOTEFOX_SAVACCOUNT_KEY = "notefox-savaccount";
 var NOTEFOX_SAVACCOUNT_BUTTON = "https://www.savaccount.eu/button/v1/savaccount.js";
 
 function savaccountText(key, values) {
-    var text = window.NOTEFOX_SAVACCOUNT_TEXT[key] || key;
-    for (var name in values || {}) {
-        text = text.split("{" + name + "}").join(values[name]);
-    }
-    return text;
+    return appText("savaccount." + key, values);
 }
 
 function savaccountErrorMessage(error) {
@@ -30,9 +26,10 @@ function savaccountErrorMessage(error) {
 }
 
 /**
- * Starts a sign-in and leaves the page. $extra: the fields of a "connect".
+ * Starts a sign-in and leaves the page. extra: the fields of a "connect".
+ * keep: stay signed in on this browser.
  */
-function savaccountStart(mode, extra) {
+function savaccountStart(mode, extra, keep) {
     var body = {"mode": mode, "lang": document.documentElement.lang};
     for (var key in extra || {}) {
         body[key] = extra[key];
@@ -42,7 +39,8 @@ function savaccountStart(mode, extra) {
         sessionStorage.setItem(NOTEFOX_SAVACCOUNT_KEY, JSON.stringify({
             "flow": data["flow"],
             "state": data["state"],
-            "mode": mode
+            "mode": mode,
+            "keep": !!keep
         }));
         location.href = data["url"];
     });
@@ -53,15 +51,16 @@ function savaccountIsDark() {
     if (theme === "light" || theme === "dark") {
         return theme === "dark";
     }
-    return !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
 /**
  * Fills a `.savaccount-box` with the official button, only when this
  * installation has the sign-in configured. A plain button is inside the
  * element, so it works even when the script of savaccount.eu does not load.
+ * isKept(): whether to stay signed in, asked when the button is pressed.
  */
-function savaccountShowButton(box, onError) {
+function savaccountShowButton(box, onError, isKept) {
     notefoxApi("/savaccount/status", {}).then(function (data) {
         if (!data["enabled"]) {
             return;
@@ -82,7 +81,7 @@ function savaccountShowButton(box, onError) {
             event.preventDefault();
             element.setAttribute("disabled", "");
             plain.disabled = true;
-            savaccountStart("login").catch(function (error) {
+            savaccountStart("login", {}, isKept && isKept()).catch(function (error) {
                 element.removeAttribute("disabled");
                 plain.disabled = false;
                 onError(savaccountErrorMessage(error));
@@ -94,9 +93,11 @@ function savaccountShowButton(box, onError) {
 
         // The theme can be switched from the menu while the page is open, and
         // a page restored by the "back" button must not stay disabled.
-        new MutationObserver(function () {
+        function paint() {
             element.setAttribute("theme", savaccountIsDark() ? "dark" : "light");
-        }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+        }
+        new MutationObserver(paint).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
         window.addEventListener("pageshow", function () {
             element.removeAttribute("disabled");
             plain.disabled = false;
@@ -148,13 +149,23 @@ function savaccountFinish() {
             "token": data["token"],
             "username": data["username"],
             "permissions": data["permissions"] || 0
-        });
-        location.replace("/my/account/");
+        }, pending["keep"]);
+        openAccount(true);
     }
 
-    // Started by the extension (or in another tab): the code is not touched,
-    // who started the sign-in completes it.
+    // Started by the extension, by an app or in another tab: the code is not
+    // touched, who started the sign-in completes it. Without its flow the code
+    // is useless, so it can be handed to the app in the address.
     if (!pending || !query.get("state") || query.get("state") !== pending["state"]) {
+        var app = document.getElementById("savaccount-app");
+        if (app) {
+            var answer = new URLSearchParams();
+            ["code", "state", "iss", "error"].forEach(function (name) {
+                if (query.get(name)) answer.set(name, query.get(name));
+            });
+            app.classList.toggle("hidden2", !query.get("state"));
+            app.href = "notefox://savaccount?" + answer;
+        }
         show("elsewhere");
         return;
     }
@@ -224,7 +235,7 @@ function savaccountFinish() {
         var changed = data["result"] === "password-required";
         document.getElementById("savaccount-link-heading").textContent = savaccountText(changed ? "changed_heading" : "link_heading");
         document.getElementById("savaccount-link-desc").textContent = changed ? savaccountText("changed_desc") : savaccountText("link_desc", {email: data["email"]});
-        document.getElementById("savaccount-link-submit").textContent = changed ? window.NOTEFOX_SAVACCOUNT_TEXT["log_in"] : savaccountText("link_submit");
+        document.getElementById("savaccount-link-submit").textContent = changed ? appText("account.log_in") : savaccountText("link_submit");
         document.getElementById("savaccount-link-email").value = data["email"] || "";
         submit("savaccount-link-form", "savaccount-link-message", function () {
             var password = document.getElementById("savaccount-link-password").value;
@@ -253,7 +264,7 @@ function savaccountFinish() {
                 message = "passwords_dont_match";
             }
             if (message !== null) {
-                showFormMessage("savaccount-signup-message", savaccountText(message), true);
+                showFormMessage("savaccount-signup-message", appText("js." + message), true);
                 return null;
             }
             return {
@@ -267,30 +278,33 @@ function savaccountFinish() {
 }
 
 /**
- * The SavAccount card of /my/account/.
+ * The SavAccount row of /my/account/.
  *
- * "Connect" goes straight to SavAccount: there a SavAccount with the email of
+ * "Link" goes straight to SavAccount: there a SavAccount with the email of
  * the account is linked without asking anything. Only when SavAccount answers
- * with another email (445) the card asks the email and the password, and the
+ * with another email (445) the page asks the email and the password, and the
  * link starts again with them.
  */
-function savaccountCard() {
-    var card = document.getElementById("savaccount-card");
-    var status = document.getElementById("savaccount-status");
+function savaccountRow() {
+    var row = document.getElementById("savaccount-row");
     var connect = document.getElementById("savaccount-connect");
+    var unlink = document.getElementById("savaccount-unlink");
     var form = document.getElementById("savaccount-connect-form");
     var email = document.getElementById("savaccount-connect-email");
     var password = document.getElementById("savaccount-connect-password");
-    var unlink = document.getElementById("savaccount-unlink");
-    var needsPassword = sessionStorage.getItem(NOTEFOX_SAVACCOUNT_KEY + "-needs-password") === "1";
-    sessionStorage.removeItem(NOTEFOX_SAVACCOUNT_KEY + "-needs-password");
+    var needsPassword = takeFlag("-needs-password");
+    var done = takeFlag("-done");
+
+    function takeFlag(name) {
+        var value = sessionStorage.getItem(NOTEFOX_SAVACCOUNT_KEY + name) === "1";
+        sessionStorage.removeItem(NOTEFOX_SAVACCOUNT_KEY + name);
+        return value;
+    }
 
     function draw(linked) {
-        status.textContent = savaccountText(linked ? "linked" : "not_linked");
-        status.classList.toggle("account-status--off", !linked);
         connect.classList.toggle("hidden2", linked || needsPassword);
-        form.classList.toggle("hidden2", linked || !needsPassword);
         unlink.classList.toggle("hidden2", !linked);
+        form.classList.toggle("hidden2", linked || !needsPassword);
     }
 
     notefoxAuthenticatedApi("/savaccount/status", {}).then(function (data) {
@@ -298,59 +312,56 @@ function savaccountCard() {
             return;
         }
         draw(data["linked"]);
-        card.classList.remove("hidden2");
-        if (sessionStorage.getItem(NOTEFOX_SAVACCOUNT_KEY + "-done")) {
-            sessionStorage.removeItem(NOTEFOX_SAVACCOUNT_KEY + "-done");
+        row.classList.remove("hidden2");
+        if (done) {
             showFormMessage("account-message", savaccountText("done_linked"), false);
         }
         if (needsPassword && !data["linked"]) {
-            showFormMessage("savaccount-card-message", savaccountText("email_mismatch"), true);
+            showFormMessage("account-message", savaccountText("email_mismatch"), true);
             email.focus();
         }
     }).catch(function () {
-        // The card just stays hidden.
+        // The row just stays hidden.
     });
 
     connect.addEventListener("click", function () {
-        hideFormMessage("savaccount-card-message");
-        connect.disabled = true;
-        savaccountStart("connect", {}).catch(function (error) {
-            connect.disabled = false;
-            showFormMessage("savaccount-card-message", savaccountErrorMessage(error), true);
+        hideFormMessage("account-message");
+        whileBusy(connect, savaccountStart("connect", {}, isSessionKept())).catch(function (error) {
+            showFormMessage("account-message", savaccountErrorMessage(error), true);
         });
-    });
-    // a page restored by the "back" button must not stay disabled
-    window.addEventListener("pageshow", function () {
-        connect.disabled = false;
     });
 
     form.addEventListener("submit", function (event) {
         event.preventDefault();
-        hideFormMessage("savaccount-card-message");
-        if (email.value.trim() === "" || password.value === "") {
+        hideFormMessage("account-message");
+        var values = {"email": email.value.trim(), "password": password.value};
+        if (values["email"] === "" || values["password"] === "") {
+            showFormMessage("account-message", appText("js.fill_all_fields"), true);
             return;
         }
-        var button = form.querySelector("button");
-        button.disabled = true;
-        savaccountStart("connect", {"email": email.value.trim(), "password": password.value}).catch(function (error) {
-            button.disabled = false;
-            showFormMessage("savaccount-card-message", savaccountErrorMessage(error), true);
-        });
         password.value = "";
+        whileBusy(form.querySelector("button[type=submit]"), savaccountStart("connect", values, isSessionKept())).catch(function (error) {
+            showFormMessage("account-message", savaccountErrorMessage(error), true);
+        });
     });
 
     unlink.addEventListener("click", function () {
-        if (!window.confirm(savaccountText("unlink_confirm"))) {
-            return;
-        }
-        unlink.disabled = true;
-        hideFormMessage("savaccount-card-message");
-        notefoxAuthenticatedApi("/savaccount/unlink", {}).then(function () {
-            unlink.disabled = false;
-            draw(false);
-        }).catch(function (error) {
-            unlink.disabled = false;
-            showFormMessage("savaccount-card-message", savaccountErrorMessage(error), true);
+        askDialog({
+            title: "SavAccount",
+            text: savaccountText("unlink_confirm"),
+            buttons: [{name: "unlink", label: savaccountText("unlink"), kind: "danger"}]
+        }).then(function (answer) {
+            if (answer !== "unlink") {
+                return;
+            }
+            hideFormMessage("account-message");
+            whileBusy(unlink, notefoxAuthenticatedApi("/savaccount/unlink", {})).then(function () {
+                unlink.disabled = false;
+                needsPassword = false;
+                draw(false);
+            }).catch(function (error) {
+                showFormMessage("account-message", savaccountErrorMessage(error), true);
+            });
         });
     });
 }

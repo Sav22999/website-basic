@@ -1,7 +1,8 @@
 <?php
-global $title, $description, $canonical_path, $url_opengraph, $noindex, $english_only;
+global $title, $description, $canonical_path, $url_opengraph, $noindex, $english_only, $styles;
 include_once($root_path . "/include/maintenance.php");
 include_once($root_path . "/include/i18n.php");
+include_once($root_path . "/include/icons.php");
 global $i18n_lang, $i18n_dir, $i18n_supported;
 if (!isset($title) || $title === "") {
     $title = "Notefox: websites notes";
@@ -10,7 +11,9 @@ if (!isset($description) || $description === "") {
     $description = t('meta.site_description');
 }
 if (!isset($canonical_path) || $canonical_path === "") {
-    $canonical_path = "/";
+    // the page itself; the pages that do not say their address are written only in English
+    $canonical_path = preg_replace('/index\.php$/', '', $_SERVER['SCRIPT_NAME']);
+    $english_only = true;
 }
 if (!isset($url_opengraph) || $url_opengraph === "") {
     $url_opengraph = "https://www.notefox.eu/images/opengraph.png";
@@ -27,6 +30,17 @@ $og_locales = array(
         "pl" => "pl_PL", "zh-CN" => "zh_CN", "ja" => "ja_JP", "ar" => "ar_SA", "nl" => "nl_NL"
 );
 $og_locale = isset($og_locales[$i18n_lang]) ? $og_locales[$i18n_lang] : "en_US";
+
+/**
+ * Adds the date of the file to its address, so that browsers take the new version as soon as it changes.
+ */
+function asset($file)
+{
+    global $root_path;
+    $time = @filemtime($root_path . $file);
+    return $file . ($time ? "?v=" . $time : "");
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $i18n_lang; ?>"<?php if ($i18n_dir === "rtl") echo ' dir="rtl"'; ?>>
@@ -34,6 +48,7 @@ $og_locale = isset($og_locales[$i18n_lang]) ? $og_locales[$i18n_lang] : "en_US";
         try {
             var t = localStorage.getItem("nf_theme");
             if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+            if (sessionStorage.getItem("notefox-account-session") || localStorage.getItem("notefox-account-session")) document.documentElement.classList.add("has-session");
         } catch (e) {
         }
     })()</script>
@@ -56,12 +71,11 @@ $og_locale = isset($og_locales[$i18n_lang]) ? $og_locales[$i18n_lang] : "en_US";
         <link rel="alternate" hreflang="x-default" href="<?php echo htmlspecialchars($base_url . $canonical_path); ?>">
     <?php endif; ?>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merienda:wght@700&display=swap"
-          rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/images/brand/credit.css">
+    <link rel="preload" href="/fonts/opensans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<?php echo asset("/css/style.css"); ?>">
+    <?php foreach (isset($styles) ? $styles : array("/images/brand/credit.css") as $style): ?>
+        <link rel="stylesheet" href="<?php echo asset($style); ?>">
+    <?php endforeach; ?>
     <link rel="icon" href="/images/icon.svg">
 
     <meta property="og:locale" content="<?php echo empty($english_only) ? $og_locale : "en_US"; ?>">
@@ -119,7 +133,7 @@ $og_locale = isset($og_locales[$i18n_lang]) ? $og_locales[$i18n_lang] : "en_US";
                     "priceCurrency": "USD"
                 },
                 "author": { "@id": "https://www.notefox.eu/#org" },
-                "license": "https://opensource.org/licenses/GPL-3.0",
+                "license": "https://opensource.org/license/MPL-2.0",
                 "isAccessibleForFree": true
             }
         ]

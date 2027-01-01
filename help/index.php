@@ -7,140 +7,108 @@ $description = t('meta.help');
 $canonical_path = "/help/";
 $selected_menu = "help";
 include_once($root_path . "/include/header.php");
+include_once($root_path . "/include/release.php");
+$topics = array(
+    array("/help/first-run/", "play", 'footer.first_steps', 'help.topic_first'),
+    array("/help/faq/#features", "all-notes", 'help.topic_notes', 'help.topic_notes_desc'),
+    array("/help/faq/#getting-started", "sync", 'help.topic_account', 'help.topic_account_desc'),
+    array("/help/import-export-data/", "export", 'help.topic_export', 'help.topic_export_desc'),
+    array("/help/faq/#troubleshooting", "tool", 'help.topic_trouble', 'help.topic_trouble_desc'),
+    array("/docs/", "code", 'help.topic_dev', 'help.topic_dev_desc')
+);
+if (released("addon")) {
+    array_unshift($topics, array("/help/notefox-6.0/", "star", 'v6.title', 'v6.lead'));
+}
 ?>
 <body>
 <?php include_once($root_path . "/include/menu.php"); ?>
 
-<main id="main" class="page">
-    <div class="container">
-        <h1><?php echo t('help.heading'); ?></h1>
-        <p><?php echo t('help.subtitle'); ?></p>
-
-        <style>
-            .help-cards {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 16px;
-                margin: 24px 0;
-            }
-
-            .help-card {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 12px;
-                padding: 24px 16px;
-                background: var(--color-surface);
-                border: 1px solid var(--color-border);
-                border-radius: var(--radius-md);
-                text-decoration: none;
-                color: var(--color-text);
-                box-shadow: var(--shadow-glow);
-                transition: border-color var(--transition), box-shadow var(--transition);
-                text-align: center;
-            }
-
-            .help-card:hover {
-                border-color: var(--color-primary);
-                box-shadow: var(--shadow-glow-hover);
-                text-decoration: none;
-                color: var(--color-text);
-            }
-
-            .help-card-icon {
-                color: var(--color-primary);
-            }
-
-            .help-card-title {
-                font-weight: 600;
-                font-size: 1rem;
-            }
-
-            .help-card-desc {
-                font-size: 0.875rem;
-                color: var(--color-text-muted);
-                margin: 0;
-                text-align: left;
-                align-self: stretch;
-            }
-
-            @media (max-width: 640px) {
-                .help-cards {
-                    grid-template-columns: 1fr;
-                }
-            }
-        </style>
-
-        <div class="help-cards">
-            <a href="/help/status/" class="help-card">
-                <svg class="help-card-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                </svg>
-                <span class="help-card-title"><?php echo t('help.card_status_title'); ?></span>
-                <p class="help-card-desc"><?php echo t('help.card_status_desc'); ?></p>
-            </a>
-            <a href="/help/faq/" class="help-card">
-                <svg class="help-card-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                    <line x1="12" y1="17" x2="12.01" y2="17"/>
-                </svg>
-                <span class="help-card-title"><?php echo te('help.card_faq_title'); ?></span>
-                <p class="help-card-desc"><?php echo t('help.card_faq_desc'); ?></p>
-            </a>
-            <a href="/docs/" class="help-card">
-                <svg class="help-card-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="16 18 22 12 16 6"/>
-                    <polyline points="8 6 2 12 8 18"/>
-                </svg>
-                <span class="help-card-title"><?php echo t('help.card_api_title'); ?></span>
-                <p class="help-card-desc"><?php echo t('help.card_api_desc'); ?></p>
-            </a>
-            <a href="https://github.com/Sav22999/websites-notes/issues" class="help-card" target="_blank"
-               rel="noopener">
-                <svg class="help-card-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                </svg>
-                <span class="help-card-title"><?php echo t('help.card_issue_title'); ?></span>
-                <p class="help-card-desc"><?php echo t('help.card_issue_desc'); ?></p>
-            </a>
+<main id="main">
+    <section class="band band--tint band--tight">
+        <div class="band-inner help-ask">
+            <h1><?php echo te('help.ask'); ?></h1>
+            <form class="search-box" action="/help/faq/" method="get" role="search">
+                <?php echo icon("search", 20, "search-icon"); ?>
+                <input type="search" class="search-input" id="help-ask" name="q" placeholder="<?php echo te('help.search'); ?>"
+                       aria-label="<?php echo te('help.search'); ?>" autocomplete="off">
+            </form>
         </div>
+    </section>
 
-        <hr>
+    <section class="band band--tight">
+        <div class="band-inner flow">
+            <a href="/help/status/" class="service-line" id="service-line" data-ok="<?php echo te('status.ok_title'); ?>"
+               data-warn="<?php echo te('status.warn_title'); ?>" data-bad="<?php echo te('status.bad_title'); ?>">
+                <?php echo icon("shield", 22); ?>
+                <span><?php echo te('errors.service_status'); ?></span>
+                <?php echo icon("right", 18, "flip"); ?>
+            </a>
 
-        <h2><?php echo t('help.contact_title'); ?></h2>
-        <p><?php echo t('help.contact_text'); ?></p>
+            <div class="group">
+                <h2 class="h2-small"><?php echo te('help.topics'); ?></h2>
+                <div class="grid grid--wide">
+                    <?php foreach ($topics as $topic): ?>
+                        <a href="<?php echo $topic[0]; ?>" class="card">
+                            <span class="card-icon"><?php echo icon($topic[1], 32); ?></span>
+                            <h3 class="card-title"><?php echo te($topic[2]); ?></h3>
+                            <p class="card-text"><?php echo te($topic[3]); ?></p>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
 
-        <div class="btn-group" style="margin-bottom: 32px;">
-            <a href="https://t.me/sav_projects/7" class="btn" target="_blank" rel="noopener">Telegram</a>
-            <a href="/contact/" class="btn btn--secondary">Email</a>
+            <div class="group">
+                <h2 class="h2-small"><?php echo te('help.questions'); ?></h2>
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+                    <details class="qa"<?php echo $i === 1 ? ' open' : ''; ?>>
+                        <summary><?php echo te('help.q' . $i); ?></summary>
+                        <div class="qa-body"><p><?php echo te('help.a' . $i); ?></p></div>
+                    </details>
+                <?php endfor; ?>
+            </div>
+
+            <p><a href="/help/faq/" class="link-strong"><?php echo te('help.all_guides') . icon("right", 16, "flip"); ?></a>
+                <?php if ($i18n_lang !== "en"): ?><span class="lang-badge lang-badge--grey">EN</span><?php endif; ?></p>
+
+            <div class="banner">
+                <div class="banner-text">
+                    <strong><?php echo te('help.no_answer'); ?></strong>
+                    <p><?php echo te('help.no_answer_desc'); ?></p>
+                </div>
+                <a href="/contact/" class="btn"><?php echo icon("mail", 18) . te('help.write'); ?></a>
+                <a href="https://t.me/sav_projects/7" class="btn btn--secondary" target="_blank" rel="noopener"><span
+                            class="icon-mask icon-mask--telegram btn-icon" aria-hidden="true"></span>Telegram</a>
+                <a href="https://github.com/Sav22999/websites-notes/issues" class="btn btn--secondary" target="_blank"
+                   rel="noopener"><span class="icon-mask icon-mask--github btn-icon" aria-hidden="true"></span>GitHub</a>
+            </div>
         </div>
-
-        <hr>
-
-        <h2><?php echo t('help.quick_links'); ?></h2>
-        <ul class="link-list">
-            <li class="link-list-item"><a href="/help/notefox-account-v2/" class="link-list-link"><span
-                            class="lang-badge">EN</span> Notefox Account v2 (Sav Account)</a></li>
-            <li class="link-list-item"><a href="/help/import-export-data/" class="link-list-link"><span
-                            class="lang-badge">EN</span> How to import and export data</a></li>
-            <li class="link-list-item"><a href="/help/search/" class="link-list-link"><span
-                            class="lang-badge">EN</span> How the search feature works</a></li>
-            <li class="link-list-item"><a href="/help/own-server-for-notefox-sync/" class="link-list-link"><span
-                            class="lang-badge">EN</span> How to run your own sync server</a></li>
-            <li class="link-list-item"><a href="/privacy/"
-                                          class="link-list-link"><?php echo t('help.link_privacy'); ?></a></li>
-            <li class="link-list-item"><a href="/terms/"
-                                          class="link-list-link"><?php echo t('help.link_terms'); ?></a></li>
-        </ul>
-    </div>
+    </section>
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
+<script src="<?php echo asset("/js/service-status.js"); ?>"></script>
+<script>
+    // while writing, keep only the topics and the questions that contain the words; Enter searches the guides
+    document.getElementById("help-ask").addEventListener("input", function () {
+        var words = this.value.trim().toLowerCase().split(/\s+/);
+        document.querySelectorAll("#main .card, #main .qa").forEach(function (item) {
+            var text = item.textContent.toLowerCase();
+            item.classList.toggle("hidden2", !words.every(function (word) {
+                return text.includes(word);
+            }));
+        });
+        document.querySelectorAll("#main .group").forEach(function (group) {
+            group.classList.toggle("hidden2", !group.querySelector(".card:not(.hidden2), .qa:not(.hidden2)"));
+        });
+    });
+
+    checkService().then(function (result) {
+        var line = document.getElementById("service-line");
+        var state = result.state === "offline" ? "bad" : result.state;
+        line.setAttribute("data-state", state);
+        line.querySelector("span").textContent = line.getAttribute("data-" + state);
+    });
+</script>
 </body>
 </html>

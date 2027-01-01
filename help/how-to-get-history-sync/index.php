@@ -67,13 +67,13 @@ include_once($root_path . "/include/header.php");
             <a href="/help/pro-features/">supporting the project with a donation</a> &mdash; even a
             small periodic contribution helps cover the costs and keep Notefox free for everyone.
         </p>
-        <p class="text-center">
+        <div class="btn-group">
             <a href="/help/pro-features/" class="btn">Support Notefox &rarr;</a>
-        </p>
+        </div>
     </div>
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>

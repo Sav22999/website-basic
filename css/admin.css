@@ -1,0 +1,877 @@
+/* Notefox website: the pages of the administrators ("my/account/admin/*"). Loaded after css/account.css. */
+
+[data-section^="admin-"] .settings-content {
+    max-width: 920px;
+}
+
+/* who isn't an administrator has only the message */
+.admin-no .settings-nav {
+    display: none;
+}
+
+.admin-no.app-page--settings .app {
+    grid-template-columns: 228px minmax(0, 1fr);
+}
+
+.admin-head {
+    margin-bottom: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+
+.admin-head h1, .admin-head h2 {
+    margin: 0;
+}
+
+.admin-head h2 {
+    font-size: 1.125rem;
+}
+
+.admin-head .btn, .admin-attention .btn {
+    flex: none;
+}
+
+#admin-content [aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ── Statistics ── */
+
+#stats .settings-group {
+    margin-bottom: 36px;
+}
+
+.admin-tiles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 10px;
+}
+
+.admin-tile, .admin-tile-wait {
+    min-height: 104px;
+    margin: 0;
+    padding: 14px 12px;
+    border-radius: var(--radius);
+}
+
+.admin-tile {
+    min-width: 0;
+    background: var(--section);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.admin-tile > svg {
+    margin-bottom: 4px;
+    color: var(--text-muted);
+}
+
+.admin-tile > strong {
+    font-size: 1.625rem;
+    line-height: 1.25;
+}
+
+.admin-tile small {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.admin-tile > .admin-bar {
+    margin-top: auto;
+}
+
+#stats .admin-tile p {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-align: start;
+}
+
+.admin-bar {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--track);
+    display: block;
+    overflow: hidden;
+}
+
+.admin-bar i {
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--primary);
+    display: block;
+}
+
+[dir="rtl"] .admin-bar i {
+    border-radius: 4px 0 0 4px;
+}
+
+.admin-number {
+    margin-inline-start: auto;
+    font-size: 1.375rem;
+    line-height: 1.2;
+}
+
+.admin-attention .is-bad > svg, .admin-attention .is-bad .admin-number {
+    color: var(--danger);
+}
+
+.admin-attention .is-good > svg, .admin-attention .is-good .admin-number {
+    color: var(--success);
+}
+
+.settings-content .admin-attention > li > .btn {
+    margin-inline-start: 0;
+}
+
+.admin-attention .row-text span {
+    overflow-wrap: anywhere;
+}
+
+.admin-tops {
+    margin-top: 10px;
+    columns: 2 270px;
+    column-gap: 10px;
+}
+
+.admin-top {
+    /* the space below is padding: Safari shares out a margin between two columns */
+    position: relative;
+    isolation: isolate;
+    break-inside: avoid;
+    padding: 14px 8px 20px;
+}
+
+.admin-top::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 10px;
+    z-index: -1;
+    border-radius: var(--radius);
+    background: var(--section);
+}
+
+.admin-top h3 {
+    margin: 0 8px 8px;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+#stats .admin-top p {
+    margin: 0 8px 4px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.admin-top ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-top li {
+    margin: 0;
+}
+
+.admin-top li > * {
+    padding: 6px 8px 8px;
+    border-radius: var(--radius-inner);
+    color: var(--text);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.admin-top li > a > span:first-child {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.admin-top li > a:hover {
+    background: var(--selected);
+}
+
+.admin-top li span:first-child {
+    overflow-wrap: anywhere;
+}
+
+/* "auto" gives the direction of the name, not its place */
+[dir="rtl"] .admin-top li span:first-child {
+    text-align: right;
+}
+
+[dir="ltr"] .admin-top li span:first-child {
+    text-align: left;
+}
+
+.admin-top li .admin-bar {
+    grid-column: 1 / -1;
+}
+
+/* ── Logs ── */
+
+#logs-types {
+    max-width: 420px;
+}
+
+.admin-find {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-find .search-field {
+    flex: 3 1 220px;
+    background: var(--section);
+}
+
+.admin-find .nf-select {
+    flex: 1 1 170px;
+    width: auto;
+    min-height: var(--control);
+    font-size: 0.875rem;
+}
+
+.admin-filters {
+    margin-top: 10px;
+}
+
+.admin-filters:empty {
+    display: none;
+}
+
+.settings-content p.admin-count {
+    min-height: 1.5em;
+    margin: 12px 4px 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.admin-logs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: var(--radius);
+    background: var(--section);
+    overflow: hidden;
+}
+
+.admin-logs > li {
+    min-width: 0;
+    margin: 0;
+}
+
+.admin-logs > li + li {
+    border-top: 1px solid var(--border);
+}
+
+.admin-logs > li > button {
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 12px;
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-align: start;
+    cursor: pointer;
+}
+
+.admin-logs > li > button:hover {
+    background: var(--tint);
+}
+
+.admin-logs > li > button:focus-visible {
+    outline-offset: -3px;
+}
+
+.admin-logs > li > button > * {
+    grid-column: 1;
+    min-width: 0;
+}
+
+.admin-logs > li > button > svg {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    color: var(--accent);
+    transition: transform var(--transition);
+}
+
+.admin-logs [aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+}
+
+.admin-log-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+}
+
+.admin-log-top strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-log-top time {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.admin-log-line {
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-logs small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.admin-logs small bdi {
+    min-width: 0;
+}
+
+.admin-log-body {
+    padding: 4px 14px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    font-size: 0.875rem;
+}
+
+.admin-log-body dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+    gap: 8px 16px;
+}
+
+.admin-log-body dt {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.admin-log-body dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+[dir="rtl"] .admin-log-body dd, [dir="rtl"] .admin-log-line {
+    text-align: right;
+}
+
+.admin-code pre {
+    max-height: 340px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.admin-log-body .chips {
+    align-items: center;
+}
+
+#logs-more, #logs-clear {
+    margin: 16px auto 0;
+}
+
+#logs-more:not(.hidden2) {
+    display: flex;
+}
+
+/* ── Messages ── */
+
+.admin-back {
+    margin-bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+[dir="rtl"] .admin-back svg {
+    transform: scaleX(-1);
+}
+
+.message-editor .settings-group h2 {
+    margin-inline: 0;
+}
+
+.settings-content #messages-count:empty {
+    min-height: 0;
+    margin: 14px 0 0;
+}
+
+#messages-filters small {
+    font-size: inherit;
+    font-weight: 400;
+}
+
+#messages-message:not(.hidden2) {
+    margin: 14px 0;
+}
+
+.settings-content .admin-messages .row-text a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.settings-content .admin-messages .row-text a:hover strong {
+    text-decoration: underline;
+}
+
+.admin-messages .row-text {
+    flex-basis: 140px;
+    overflow-wrap: anywhere;
+}
+
+/* "auto" gives the direction of the title, not its place */
+[dir="rtl"] .admin-messages .row-text strong {
+    text-align: right;
+}
+
+.admin-tags {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-tags small {
+    margin-inline-end: 2px;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.settings-content .rows .admin-tags span {
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--background);
+    color: var(--text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.admin-state {
+    width: 172px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.admin-state strong, .admin-state span {
+    display: block;
+}
+
+.admin-state span {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.admin-state.is-active strong {
+    color: var(--success);
+}
+
+.admin-state.is-scheduled strong {
+    color: var(--accent);
+}
+
+.admin-state .is-pending {
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.admin-state.is-ended strong {
+    color: var(--text-muted);
+}
+
+.admin-menu {
+    position: fixed;
+    z-index: 20;
+    min-width: 200px;
+    max-width: calc(100vw - 16px);
+    padding: 6px;
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--text);
+    box-shadow: var(--shadow-popover);
+    display: grid;
+}
+
+.admin-menu > * {
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background: transparent;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-menu > :hover, .admin-menu > :focus-visible {
+    background: var(--tint);
+    color: var(--text);
+}
+
+.admin-menu svg {
+    color: var(--icon-accent);
+    flex: none;
+}
+
+.message-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.message-editor .settings-group h2 {
+    font-size: 1.125rem;
+}
+
+.message-editor .chips {
+    row-gap: 8px;
+}
+
+.message-editor .chip {
+    min-height: 32px;
+}
+
+.message-editor .segments {
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+
+.message-editor .segments button {
+    flex: 0 1 auto;
+    min-height: 34px;
+    padding-inline: 14px;
+}
+
+.message-editor .chips:focus, .message-editor .segments:focus {
+    outline: none;
+}
+
+.message-editor [role="group"][aria-invalid="true"] {
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 2px var(--danger);
+}
+
+.message-editor textarea {
+    min-height: 104px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.settings-content .message-editor .field-error {
+    margin: 6px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--danger);
+}
+
+.message-editor .form-pair {
+    align-items: start;
+}
+
+.message-aside {
+    align-self: start;
+    padding: 18px;
+    border-radius: var(--radius);
+    background: var(--section);
+}
+
+.message-aside h2, .message-aside h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.message-aside h3 {
+    margin: 18px 0 4px;
+    font-size: 0.9375rem;
+}
+
+.message-aside ul, .dialog ul {
+    margin: 0;
+    padding-inline-start: 20px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.dialog ul {
+    margin-top: 12px;
+}
+
+.message-aside .form-message:not(.hidden2) {
+    margin-top: 12px;
+}
+
+.message-aside .btn--block {
+    margin-top: 10px;
+}
+
+#message-schedule {
+    margin-top: 18px;
+}
+
+/* what has happened to what is being written */
+.settings-content .message-state {
+    min-height: 1.45em;
+    margin: 12px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.message-state span {
+    display: block;
+}
+
+.message-aside > .btn--small {
+    margin-top: 8px;
+}
+
+.message-found.hidden2 {
+    display: none;
+}
+
+.message-found {
+    margin-bottom: 20px;
+    align-items: flex-start;
+}
+
+.message-aside .message-found {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+}
+
+.settings-content .message-found p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.message-choices {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.message-preview {
+    padding: 14px;
+    border-radius: var(--radius-inner);
+    background: var(--background);
+}
+
+.message-preview .notice {
+    margin: 0;
+}
+
+.message-preview--window {
+    background: linear-gradient(var(--backdrop), var(--backdrop)), var(--background);
+}
+
+.message-preview .dialog {
+    width: auto;
+    position: static;
+}
+
+@media (min-width: 1360px) {
+    [data-section="admin-messages"] .settings-content:has(.message-editor) {
+        max-width: 1100px;
+    }
+
+    .message-editor {
+        grid-template-columns: minmax(0, 1fr) 340px;
+    }
+
+    .message-aside {
+        position: sticky;
+        top: 0;
+    }
+}
+
+@media (max-width: 1080px) {
+    .admin-no.app-page--settings .app {
+        grid-template-columns: 64px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    /* the pages of the administrators, one next to the other as in the choices */
+    [data-section^="admin-"]:not(.admin-no) .settings-nav {
+        margin: 14px 14px 0;
+        padding: 3px;
+        display: flex;
+        flex-direction: row;
+        gap: 2px;
+    }
+
+    [data-section^="admin-"] .settings-nav > strong, [data-section^="admin-"] .settings-nav svg {
+        display: none;
+    }
+
+    [data-section^="admin-"] .settings-nav a, [data-section^="admin-"] .settings-nav a + a {
+        flex: 1 1 auto;
+        min-height: 44px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: var(--radius-inner);
+        justify-content: center;
+        font-size: 0.9375rem;
+        text-align: center;
+    }
+
+    [data-section^="admin-"] .settings-nav a span {
+        flex: none;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    [data-section^="admin-"] .settings-nav a[aria-current="page"] {
+        color: var(--accent);
+    }
+
+    .admin-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #logs-types {
+        max-width: none;
+    }
+
+    .admin-find .nf-select {
+        flex: 1 1 100%;
+        font-size: 1rem;
+    }
+
+    .admin-top li > * {
+        min-height: 44px;
+        align-content: center;
+    }
+
+    .settings-content .admin-attention > li > .btn {
+        margin-inline-start: 34px;
+    }
+
+    .settings-content .admin-messages > li {
+        position: relative;
+        padding-inline-end: 56px;
+    }
+
+    .admin-messages > li > .icon-button {
+        width: 44px;
+        height: 44px;
+        position: absolute;
+        inset-block-start: 8px;
+        inset-inline-end: 6px;
+    }
+
+    .admin-state {
+        width: 100%;
+        margin-inline-start: 34px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 8px;
+    }
+
+    .admin-back, .admin-menu > * {
+        min-height: 44px;
+    }
+
+    .admin-back, .admin-menu > * {
+        font-size: 1rem;
+    }
+
+    .message-editor .chip {
+        min-height: 40px;
+    }
+
+    .message-editor .segments {
+        width: auto;
+    }
+
+    .message-editor .segments button {
+        flex: 1 1 auto;
+        min-height: 44px;
+        padding-inline: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-logs > li > button > svg {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .admin-bar {
+        border: 1px solid;
+    }
+
+    .admin-bar i {
+        background: Highlight;
+        forced-color-adjust: none;
+    }
+}

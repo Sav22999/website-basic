@@ -81,7 +81,10 @@ if ($altcha === '' || !altcha_verify($altcha, $altcha_hmac_key)) {
 }
 
 $topic_labels = array('bug' => 'Bug', 'report' => 'Report', 'suggestion' => 'Suggestion', 'donation' => 'Donation', 'pro-features' => 'Donations & support', 'other' => 'Other');
-$topic_display = isset($topic_labels[$topic]) ? $topic_labels[$topic] : $topic;
+if (!isset($topic_labels[$topic])) {
+    $topic = 'other';
+}
+$topic_display = $topic_labels[$topic];
 if ($topic === 'other' && $topic_other !== '') {
     $topic_display = 'Other: ' . $topic_other;
 }
@@ -100,90 +103,42 @@ if ($os !== '') {
     }
 }
 
-$safe_name = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
-$safe_email = htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
-$safe_topic = htmlspecialchars($topic_display, ENT_QUOTES, 'UTF-8');
-$safe_version = htmlspecialchars($version, ENT_QUOTES, 'UTF-8');
-$safe_browser = htmlspecialchars($browser_display, ENT_QUOTES, 'UTF-8');
-$safe_os = htmlspecialchars($os_display, ENT_QUOTES, 'UTF-8');
-$safe_message = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
-$safe_lang = htmlspecialchars($browser_lang, ENT_QUOTES, 'UTF-8');
-$safe_tz = htmlspecialchars($timezone, ENT_QUOTES, 'UTF-8');
 $date = date('d M Y, H:i');
 
-$icon_url = 'https://www.notefox.eu/images/icon.svg';
-$accent = '#ffa56f';
-$accent_dark = '#e8944f';
-$section_bg = '#fff0e6';
-$font_import = '<link href="https://fonts.googleapis.com/css2?family=Merienda:wght@700&display=swap" rel="stylesheet">';
-$notefox_font = "'Merienda', sans-serif";
+include_once($root_path . '/include/email-layout.php');
 
-function build_email_html($white_section, $grey_section)
-{
-    global $icon_url, $accent, $section_bg, $font_import, $notefox_font;
-    $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' . $font_import . '</head>'
-        . '<body style="margin:0;padding:0;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4;">'
-        . '<tr><td align="center" style="padding:24px 16px;">'
-        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">'
-        . '<tr><td align="center" style="background:' . $accent . ';padding:24px 20px;">'
-        . '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
-        . '<td style="vertical-align:middle;padding-right:12px;"><img src="' . $icon_url . '" alt="Notefox" width="36" height="36" style="display:block;"></td>'
-        . '<td style="vertical-align:middle;"><span style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:0.5px;font-family:' . $notefox_font . ';">Notefox</span></td>'
-        . '</tr></table>'
-        . '</td></tr>'
-        . '<tr><td style="background:#ffffff;padding:28px 24px;font-size:15px;line-height:1.6;color:#333333;">'
-        . $white_section
-        . '</td></tr>'
-        . '<tr><td style="background:' . $section_bg . ';padding:24px;font-size:15px;line-height:1.6;color:#333333;">'
-        . $grey_section
-        . '</td></tr>'
-        . '<tr><td align="center" style="background:' . $accent . ';padding:16px 20px;">'
-        . '<span style="font-size:13px;color:#ffffff;">Developed by <a href="https://www.saveriomorelli.com/" style="color:#ffffff;text-decoration:underline;" target="_blank" rel="noopener">Saverio Morelli</a></span>'
-        . '</td></tr>'
-        . '</table>'
-        . '</td></tr></table>'
-        . '</body></html>';
-    return $html;
+$dev_rows = array('Received' => $date);
+$details = array('Name' => $name, 'Email' => $email, 'Topic' => $topic_display, 'Version' => $version, 'Browser' => $browser_display, 'OS' => $os_display, 'Language' => $browser_lang, 'Timezone' => $timezone);
+foreach ($details as $label => $value) {
+    if ($value !== '') {
+        $dev_rows[$label] = $value;
+    }
 }
+$dev_mail = email_build(array(
+    'title' => 'Message from the website',
+    'preview' => preg_replace('/^(.{140}).*$/su', '$1…', $message),
+    'name' => null,
+    'text' => 'Someone wrote from the contact page.',
+    'quote' => array('Topic: ' . $topic_display, $message),
+    'rows' => $dev_rows,
+    'about' => 'Reply to ' . $email . '.',
+));
 
-function info_row($label, $value)
-{
-    if ($value === '') return '';
-    return '<tr><td style="padding:6px 0;color:#888;font-size:13px;width:100px;vertical-align:top;">' . $label . '</td><td style="padding:6px 0;font-weight:600;">' . $value . '</td></tr>';
-}
+$topic_label = $topic === 'other' && $topic_other !== '' ? $topic_other : t('contact.topic_' . str_replace('-', '_', $topic));
 
-$dev_white = '<p style="margin:0 0 16px;font-size:13px;color:#888;">Received on ' . $date . '</p>'
-    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
-    . info_row('Name', $safe_name)
-    . info_row('Email', '<a href="mailto:' . $safe_email . '" style="color:' . $accent_dark . ';">' . $safe_email . '</a>')
-    . info_row('Topic', $safe_topic)
-    . info_row('Version', $safe_version)
-    . info_row('Browser', $safe_browser)
-    . info_row('OS', $safe_os)
-    . info_row('Language', $safe_lang)
-    . info_row('Timezone', $safe_tz)
-    . '</table>';
-
-$dev_grey = '<p style="margin:0 0 4px;font-size:12px;color:#888;text-transform:uppercase;letter-spacing:0.5px;">Message</p>'
-    . '<p style="margin:0;">' . $safe_message . '</p>';
-
-$user_white = '<p style="margin:0 0 16px;">Hi <strong>' . $safe_name . '</strong>,</p>'
-    . '<p style="margin:0;">We have received your message and will get back to you as soon as possible.</p>';
-
-$user_grey = '<p style="margin:0 0 4px;font-size:12px;color:#888;text-transform:uppercase;letter-spacing:0.5px;">Topic</p>'
-    . '<p style="margin:0 0 12px;font-weight:600;">' . $safe_topic . '</p>'
-    . '<p style="margin:0 0 4px;font-size:12px;color:#888;text-transform:uppercase;letter-spacing:0.5px;">Message</p>'
-    . '<p style="margin:0;">' . $safe_message . '</p>'
-    . '<p style="margin:16px 0 0;font-size:13px;color:#888;">You don\'t need to reply to this email.</p>';
-
-$dev_html = build_email_html($dev_white, $dev_grey);
-$user_html = build_email_html($user_white, $user_grey);
+$user_mail = email_build(array(
+    'title' => email_text('contact_title'),
+    'preview' => email_text('contact_preview'),
+    'name' => $name,
+    'text' => email_text('contact_text'),
+    'quote' => array(t('contact.topic_label') . ': ' . $topic_label, $message),
+    'about' => email_text('contact_about'),
+));
 
 $email_subject = 'Contact: ' . $topic_display;
 
-$dev_sent = v2_send_email('saverio.morelli@protonmail.com', $email_subject, $dev_html);
-$user_sent = v2_send_email($email, 'We received your message — Notefox', $user_html);
+$dev_sent = v2_send_email('saverio.morelli@protonmail.com', $email_subject, $dev_mail['html'], $dev_mail['text']);
+$user_sent = v2_send_email($email, email_text('contact_subject'), $user_mail['html'], $user_mail['text']);
 
 if ($dev_sent || $user_sent) {
     echo json_encode(array('ok' => true));

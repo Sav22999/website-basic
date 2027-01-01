@@ -84,30 +84,51 @@ function i18n_load($lang)
     $i18n_dir = isset($i18n["dir"]) && $i18n["dir"] === "rtl" ? "rtl" : "ltr";
 }
 
-function t($key)
+function i18n_find($strings, $key)
 {
-    global $i18n;
-    $parts = explode(".", $key);
-    $val = $i18n;
-    foreach ($parts as $p) {
-        if (!is_array($val) || !isset($val[$p])) {
-            return $key;
+    foreach (explode(".", $key) as $p) {
+        if (!is_array($strings) || !isset($strings[$p])) {
+            return null;
         }
-        $val = $val[$p];
+        $strings = $strings[$p];
     }
-    return $val;
+    return $strings;
 }
 
-function te($key)
+/**
+ * The text of a key in the current language, or in English when it is not translated yet.
+ * $values fills the {placeholders} of the text.
+ */
+function t($key, $values = array())
 {
-    return htmlspecialchars(t($key), ENT_QUOTES, "UTF-8");
+    global $root_path, $i18n, $i18n_lang;
+    static $english = null;
+    $text = i18n_find($i18n, $key);
+    if ($text === null && $i18n_lang !== "en") {
+        if ($english === null) {
+            $english = json_decode(file_get_contents($root_path . "/lang/en.json"), true);
+        }
+        $text = i18n_find($english, $key);
+    }
+    if ($text === null) {
+        return $key;
+    }
+    foreach ($values as $name => $value) {
+        $text = str_replace("{" . $name . "}", $value, $text);
+    }
+    return $text;
+}
+
+function te($key, $values = array())
+{
+    return htmlspecialchars(t($key, $values), ENT_QUOTES, "UTF-8");
 }
 
 function i18n_english_only_notice()
 {
     global $i18n_lang;
     if ($i18n_lang !== "en") {
-        echo '<div class="lang-notice">' . htmlspecialchars(t('common.english_only_notice'), ENT_QUOTES, "UTF-8") . '</div>';
+        echo '<div class="lang-notice" role="note">' . htmlspecialchars(t('common.english_only_notice'), ENT_QUOTES, "UTF-8") . '</div>';
     }
 }
 

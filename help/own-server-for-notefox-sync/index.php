@@ -46,10 +46,10 @@ include_once($root_path . "/include/header.php");
             <code>tokens</code>, <code>data</code>, <code>sav_data_current</code>, <code>user_keys</code>,
             and <code>rate_limits</code>. It also includes the optional error-log and telemetry tables.
         </p>
-        <p class="text-center">
+        <div class="btn-group">
             <a class="btn" href="/help/own-server-for-notefox-sync/notefox-tables.sql" download>Download the Notefox
                 database tables</a>
-        </p>
+        </div>
         <p>
             If you use a command-line client instead, import the same file with
             <code>mysql -u YOUR_USER -p YOUR_DATABASE &lt; notefox-tables.sql</code>.
@@ -86,6 +86,6 @@ include_once($root_path . "/include/header.php");
 </main>
 
 <?php include_once($root_path . "/include/footer.php"); ?>
-<script src="/js/script.js"></script>
+<script src="<?php echo asset("/js/script.js"); ?>"></script>
 </body>
 </html>
