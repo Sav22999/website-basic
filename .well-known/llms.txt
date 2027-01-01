@@ -24,9 +24,9 @@ Sav PDF Viewer is a paid Android app (€2.49 on Google Play) that opens and rea
 - Resume reading from where you left off
 - Open password-protected PDFs
 - Night mode for comfortable reading
-- Share PDFs with contacts
+- Share and print PDFs
 - Open links within documents
-- Customisable: scroll direction, zoom level, and more
+- Customisable: scroll direction, zoom level, main colour, high contrast, and more
 
 ## What it does NOT do
 
@@ -43,9 +43,15 @@ Sav PDF Viewer is a paid Android app (€2.49 on Google Play) that opens and rea
 
 ## Links
 
-- Website: https://www.savpdfviewer.com
+- Website: https://www.savpdfviewer.com (14 languages, one address each: /en/, /it/, /ar/, /cs/, /de/, /es/, /fr/, /ja/, /ko/, /pl/, /pt-BR/, /pt-PT/, /ru/, /zh-CN/)
+- Help and FAQ: https://www.savpdfviewer.com/en/help/
+- All versions: https://www.savpdfviewer.com/en/news/
+- Name and logo: https://www.savpdfviewer.com/en/logos/
 - Source code: https://github.com/Sav22999/sav-pdf-viewer-pro
-- Privacy policy: https://www.savpdfviewer.com/privacy/
-- Support: https://t.me/sav_projects (Telegram) or saverio.morelli@protonmail.com
-- Donate: https://liberapay.com/Sav22999/ (LiberaPay, no fees) or https://www.paypal.me/saveriomorelli (PayPal)
+- Privacy policy: https://www.savpdfviewer.com/en/privacy/
+- Terms of service: https://www.savpdfviewer.com/en/terms/
+- Install: https://www.savpdfviewer.com/en/install/
+- Sitemap: https://www.savpdfviewer.com/sitemap.xml
+- Support (in English): https://t.me/sav_projects (Telegram), https://www.savpdfviewer.com/en/email/ (form) or saverio.morelli@protonmail.com
+- Donate: https://liberapay.com/Sav22999/ (LiberaPay, recommended: it keeps nothing, only the card fees apply) or https://www.paypal.me/saveriomorelli (PayPal)
 - Developer: https://saveriomorelli.com

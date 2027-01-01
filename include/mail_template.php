@@ -1,7 +1,7 @@
 <?php
 function mail_template(string $title, string $body_html): string
 {
-    $icon_url = 'https://savpdfviewer.com/images/icon.png';
+    $icon_url = 'https://www.savpdfviewer.com/images/icon.png';
 
     return '<!DOCTYPE html>
 <html lang="en">
@@ -16,7 +16,7 @@ function mail_template(string $title, string $body_html): string
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;">
 
 <!-- Header -->
-<tr><td align="center" style="background:#d32f2f;padding:20px 32px;">
+<tr><td align="center" style="background:#B41E00;padding:20px 32px;">
 <table role="presentation" cellpadding="0" cellspacing="0">
 <tr>
 <td valign="middle"><img src="' . $icon_url . '" alt="Sav PDF Viewer" width="36" height="36" style="display:block;border-radius:6px;border:0;" /></td>
@@ -31,7 +31,7 @@ function mail_template(string $title, string $body_html): string
 </td></tr>
 
 <!-- Footer -->
-<tr><td style="background:#d32f2f;padding:16px 32px;">
+<tr><td style="background:#B41E00;padding:16px 32px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td align="center" style="font-size:13px;color:rgba(255,255,255,0.85);line-height:1.5;">
 Developed by <a href="https://saveriomorelli.com" style="color:#ffffff;text-decoration:none;font-weight:600;">Saverio Morelli</a>
@@ -46,13 +46,12 @@ Developed by <a href="https://saveriomorelli.com" style="color:#ffffff;text-deco
 </html>';
 }
 
-function mail_confirmation_body(string $name, string $topic_label, string $app_version, string $os_label, string $os_version, string $description): string
+function mail_confirmation_body(string $name, string $topic_label, string $app_version, string $android_version, string $description): string
 {
     $rows = '';
-    $rows .= detail_row('Topic', $topic_label);
-    if ($app_version) $rows .= detail_row('App version', $app_version);
-    if ($os_label) $rows .= detail_row('OS', $os_label);
-    if ($os_version) $rows .= detail_row('OS version', $os_version);
+    $rows .= detail_row('Topic', htmlspecialchars($topic_label));
+    if ($app_version) $rows .= detail_row('App version', htmlspecialchars($app_version));
+    if ($android_version) $rows .= detail_row('Android version', htmlspecialchars($android_version));
 
     $desc_escaped = nl2br(htmlspecialchars($description));
 
@@ -70,17 +69,16 @@ function mail_confirmation_body(string $name, string $topic_label, string $app_v
 <div style="padding:16px;background:#f9f9f9;border-radius:6px;font-size:14px;line-height:1.6;color:#444;">' . $desc_escaped . '</div>';
 }
 
-function mail_developer_body(string $name, string $user_email, string $topic_label, string $app_version, string $os_label, string $os_version, string $description, string $browser_lang = '', string $country = ''): string
+function mail_developer_body(string $name, string $user_email, string $topic_label, string $app_version, string $android_version, string $description, string $browser_lang = '', string $country = ''): string
 {
     $rows = '';
-    $rows .= detail_row('Name', $name);
-    $rows .= detail_row('Email', '<a href="mailto:' . htmlspecialchars($user_email) . '" style="color:#d32f2f;">' . htmlspecialchars($user_email) . '</a>');
-    $rows .= detail_row('Topic', $topic_label);
-    if ($app_version) $rows .= detail_row('App version', $app_version);
-    if ($os_label) $rows .= detail_row('OS', $os_label);
-    if ($os_version) $rows .= detail_row('OS version', $os_version);
-    if ($country) $rows .= detail_row('Country', $country);
-    if ($browser_lang) $rows .= detail_row('Browser language', $browser_lang);
+    $rows .= detail_row('Name', htmlspecialchars($name));
+    $rows .= detail_row('Email', '<a href="mailto:' . htmlspecialchars($user_email) . '" style="color:#B41E00;">' . htmlspecialchars($user_email) . '</a>');
+    $rows .= detail_row('Topic', htmlspecialchars($topic_label));
+    if ($app_version) $rows .= detail_row('App version', htmlspecialchars($app_version));
+    if ($android_version) $rows .= detail_row('Android version', htmlspecialchars($android_version));
+    if ($country) $rows .= detail_row('Country', htmlspecialchars($country));
+    if ($browser_lang) $rows .= detail_row('Browser language', htmlspecialchars($browser_lang));
 
     $desc_escaped = nl2br(htmlspecialchars($description));
 

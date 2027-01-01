@@ -1,5 +1,20 @@
-ErrorDocument 404 /errors/404/
-ErrorDocument 403 /errors/403/
-ErrorDocument 401 /errors/401/
-ErrorDocument 500 /errors/500/
-ErrorDocument 503 /errors/503/
+ErrorDocument 401 /index.php?error=401
+ErrorDocument 403 /index.php?error=403
+ErrorDocument 404 /index.php?error=404
+ErrorDocument 500 /index.php?error=500
+ErrorDocument 503 /index.php?error=503
+
+RewriteEngine On
+
+# Private files (maintenance key, mail settings, PHP parts) are never served
+RewriteRule (^|/)\.(?!well-known(/|$)) index.php?error=404 [END]
+RewriteRule ^(include|pages|vendor)(/|$) index.php?error=404 [END]
+
+# One address per page: /it/help/index.php -> /it/help/
+RewriteCond %{THE_REQUEST} \s/+([^\s?]*/)?index\.php[\s?]
+RewriteRule ^(.*/)?index\.php$ /$1 [R=301,L]
+
+# Everything that is not a file is a page: index.php finds the language and the page
+RewriteRule ^sitemap\.xml$ index.php [END]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [END]
