@@ -3,3 +3,4 @@
 .mail_config.php
 .maintenance
 vendor/
+/.idea/deployment.xml
