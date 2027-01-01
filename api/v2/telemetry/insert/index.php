@@ -14,12 +14,20 @@
  *
  * No authentication is required, exactly like v1: the events are anonymous.
  *
+ * One event never stops the others, or a device would send the same queue for
+ * ever: the versions before 6.0 empty it only after a 200. So an event without
+ * a required field (anonymous-userid, language, action, browser,
+ * notefox-version) is dropped, what is too long is cut, a missing or wrong date
+ * becomes now. The answer is 400 only when the body can't be read or has no
+ * events in it.
+ *
  * Differences with v1:
  *   - the IP is rate limited ("telemetry" bucket);
- *   - every field is length checked against the size of its column;
- *   - `client-datetime` is validated and normalised before touching a
- *     TIMESTAMP column, and `server-datetime` is written by the server;
- *   - the number of events of a single request is bounded;
+ *   - every field is cut to the size of its column here, and `client-datetime`
+ *     is validated before touching a TIMESTAMP column; `server-datetime` is
+ *     written by the server;
+ *   - of the address only the site is saved;
+ *   - at most TELEMETRY_MAX_ITEMS events for a request, the most recent ones;
  *   - the batch is written inside a transaction and the errors of the
  *     statements are actually checked (v1 ignored the result of execute()).
  */
@@ -28,90 +36,68 @@ include_once(__DIR__ . "/../../include/bootstrap.php");
 
 req_require_post();
 
-define("TELEMETRY_MAX_ITEMS", 100);
+define("TELEMETRY_MAX_ITEMS", 1000);
+define("TELEMETRY_ROWS_PER_INSERT", 100);
 
 $c = db();
 
 v2_rate_limit($c, "telemetry", req_ip_address(), 30, 600, 600);
 
-$body = req_body();
-$items = array();
-
+$body = req_body(true); // a half emoji in one of them must not stop the others
 if (isset($body["telemetry"])) {
-    if (!is_array($body["telemetry"]) || count($body["telemetry"]) === 0) {
-        api_error(ERR_MISSING_PARAMETERS);
-    }
-    if (count($body["telemetry"]) > TELEMETRY_MAX_ITEMS) {
-        api_error(ERR_PAYLOAD_TOO_LARGE);
-    }
     $items = $body["telemetry"];
 } else {
     // Flat form: one single event described by the body itself.
-    $items = array(array(
-        "notefox-account" => req_bool("notefox-account"),
-        "anonymous-userid" => req_string("anonymous-userid", 50),
-        "client-datetime" => req_datetime("client-datetime"),
-        "language" => req_string("language", 20),
-        "action" => req_string("action", 500),
-        "context" => req_optional_string("context", 500),
-        "url" => req_optional_string("url", 65535),
-        "browser" => req_string("browser", 20),
-        "browser-version" => req_optional_string("browser-version", 20),
-        "notefox-version" => req_string("notefox-version", 20),
-        "os" => req_optional_string("os", 20),
-        "other" => req_optional_string("other", 65535),
-    ));
+    $items = isset($body["action"]) ? array($body) : null;
+}
+if (!is_array($items)) {
+    api_error(ERR_MISSING_PARAMETERS);
 }
 
 $events = array();
 foreach ($items as $item) {
     if (!is_array($item)) {
-        api_error(ERR_MISSING_PARAMETERS);
+        continue;
     }
-    $events[] = array(
+    $event = array(
         "notefox-account" => telemetry_flag($item, "notefox-account"),
-        "anonymous-userid" => telemetry_field($item, "anonymous-userid", 50, true),
-        "client-datetime" => telemetry_datetime($item, "client-datetime"),
-        "language" => telemetry_field($item, "language", 20, true),
-        "action" => telemetry_field($item, "action", 500, true),
-        "context" => telemetry_field($item, "context", 500, false),
-        "url" => telemetry_field($item, "url", 65535, false),
-        "browser" => telemetry_field($item, "browser", 20, true),
-        "browser-version" => telemetry_field($item, "browser-version", 20, false),
-        "notefox-version" => telemetry_field($item, "notefox-version", 20, true),
-        "os" => telemetry_field($item, "os", 20, false),
-        "other" => telemetry_field($item, "other", 65535, false),
+        "anonymous-userid" => req_entry_text($item, "anonymous-userid", 50),
+        "client-datetime" => req_entry_datetime($item, "client-datetime"),
+        "language" => req_entry_text($item, "language", 20),
+        "action" => req_entry_text($item, "action", 500),
+        "context" => req_entry_text($item, "context", 500),
+        "url" => req_entry_site($item, "url"),
+        "browser" => req_entry_text($item, "browser", 20),
+        "browser-version" => req_entry_text($item, "browser-version", 20),
+        "notefox-version" => req_entry_text($item, "notefox-version", 20),
+        "os" => req_entry_text($item, "os", 20),
+        "other" => req_entry_text($item, "other", 65535),
     );
+    if (isset($event["anonymous-userid"], $event["language"], $event["action"], $event["browser"], $event["notefox-version"])) {
+        $events[] = $event;
+    }
 }
+
+if (count($events) === 0) {
+    api_ok(null);
+}
+// the queue is in the order in which the events happened
+$events = array_slice($events, -TELEMETRY_MAX_ITEMS);
 
 global $telemetry_table;
 $now = getTimestamp();
 
 try {
     db_tx($c, function ($c) use ($events, $now, $telemetry_table) {
-        foreach ($events as $event) {
-            $affected = db_execute(
-                $c,
-                "INSERT INTO `$telemetry_table` (`id`, `notefox-account`, `anonymous-userid`, `client-datetime`, `server-datetime`, `language`, `action`, `context`, `url`, `browser`, `browser-version`, `notefox-version`, `os`, `other`) VALUES (NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                "issssssssssss",
-                array(
-                    $event["notefox-account"],
-                    $event["anonymous-userid"],
-                    $event["client-datetime"],
-                    $now,
-                    $event["language"],
-                    $event["action"],
-                    $event["context"],
-                    $event["url"],
-                    $event["browser"],
-                    $event["browser-version"],
-                    $event["notefox-version"],
-                    $event["os"],
-                    $event["other"],
-                )
-            );
-            if ($affected < 0) {
-                throw new RuntimeException("telemetry insert failed");
+        foreach (array_chunk($events, TELEMETRY_ROWS_PER_INSERT) as $rows) {
+            if (telemetry_write($c, $telemetry_table, $rows, $now)) {
+                continue;
+            }
+            // one of them can't be written: the others can
+            foreach ($rows as $event) {
+                // a date can be right on the device and not exist here (the hour skipped in March)
+                telemetry_write($c, $telemetry_table, array($event), $now)
+                    || telemetry_write($c, $telemetry_table, array(array("client-datetime" => $now) + $event), $now);
             }
         }
     });
@@ -123,29 +109,41 @@ try {
 api_ok(null);
 
 /**
- * A string field of an event, bounded by the size of its column.
+ * Writes some events with one statement. False when what they contain can't be
+ * written, an exception for anything else.
  */
-function telemetry_field($item, $key, $max_length, $required)
+function telemetry_write($c, $table, $rows, $now)
 {
-    if (!isset($item[$key]) || (!is_string($item[$key]) && !is_numeric($item[$key]))) {
-        if ($required) {
-            api_error(ERR_MISSING_PARAMETERS);
-        }
-        return null;
+    $values = array();
+    foreach ($rows as $event) {
+        array_push(
+            $values,
+            $event["notefox-account"],
+            $event["anonymous-userid"],
+            $event["client-datetime"],
+            $now,
+            $event["language"],
+            $event["action"],
+            $event["context"],
+            $event["url"],
+            $event["browser"],
+            $event["browser-version"],
+            $event["notefox-version"],
+            $event["os"],
+            $event["other"]
+        );
     }
-
-    $value = trim((string)$item[$key]);
-    if ($value === "") {
-        if ($required) {
-            api_error(ERR_MISSING_PARAMETERS);
-        }
-        return null;
+    $affected = db_execute(
+        $c,
+        "INSERT INTO `$table` (`id`, `notefox-account`, `anonymous-userid`, `client-datetime`, `server-datetime`, `language`, `action`, `context`, `url`, `browser`, `browser-version`, `notefox-version`, `os`, `other`) VALUES "
+            . implode(", ", array_fill(0, count($rows), "(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")),
+        str_repeat("issssssssssss", count($rows)),
+        $values
+    );
+    if ($affected < 0 && !req_entry_is_unwritable()) {
+        throw new RuntimeException("telemetry insert failed");
     }
-    if (strlen($value) > $max_length) {
-        api_error(ERR_MISSING_PARAMETERS);
-    }
-
-    return $value;
+    return $affected >= 0;
 }
 
 /**
@@ -169,23 +167,6 @@ function telemetry_flag($item, $key)
     }
 
     return null;
-}
-
-/**
- * The date of the event, normalised before it reaches a TIMESTAMP column.
- */
-function telemetry_datetime($item, $key)
-{
-    if (!isset($item[$key])) {
-        api_error(ERR_MISSING_PARAMETERS);
-    }
-
-    $value = req_parse_datetime($item[$key]);
-    if ($value === null) {
-        api_error(ERR_MISSING_PARAMETERS);
-    }
-
-    return $value;
 }
 
 ?>

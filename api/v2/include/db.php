@@ -147,6 +147,16 @@ function db_select_one($c, $sql, $types = "", $params = array())
     return count($rows) > 0 ? $rows[0] : null;
 }
 
+/** The number of the error of the last write which failed: closing a statement loses it. */
+function db_write_errno($errno = null)
+{
+    static $last = 0;
+    if ($errno !== null) {
+        $last = (int)$errno;
+    }
+    return $last;
+}
+
 /**
  * Executes an INSERT/UPDATE/DELETE. Returns the number of affected rows,
  * or -1 on failure (the caller decides what to do).
@@ -155,12 +165,14 @@ function db_execute($c, $sql, $types = "", $params = array())
 {
     $stmt = db_prepare($c, $sql);
     if ($stmt === null) {
+        db_write_errno($c->errno);
         return -1;
     }
     if ($types !== "") {
         $stmt->bind_param($types, ...$params);
     }
     if (!$stmt->execute()) {
+        db_write_errno($stmt->errno);
         error_log("[sav-account] execute failed: " . $stmt->error . " | " . $sql);
         $stmt->close();
         return -1;

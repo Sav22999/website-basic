@@ -113,6 +113,25 @@ function v2_rate_limit_reset($c, $bucket, $subject)
     );
 }
 
+/**
+ * Deletes the counters of a bucket which are over: for the requests that ask
+ * for no account, nothing of who made them has to stay.
+ */
+function v2_rate_limit_expire($c, $bucket, $window_seconds)
+{
+    global $rate_limits_table;
+    if (!db_has_table($c, $rate_limits_table)) {
+        return;
+    }
+    $now = time();
+    db_execute(
+        $c,
+        "DELETE FROM `$rate_limits_table` WHERE `bucket` = ? AND `window-start` < ? AND (`blocked-until` IS NULL OR `blocked-until` < ?)",
+        "sss",
+        array($bucket, date("Y-m-d H:i:s", $now - $window_seconds), date("Y-m-d H:i:s", $now))
+    );
+}
+
 function v2_rate_limit_forget_subject($c, $subject)
 {
     global $rate_limits_table;

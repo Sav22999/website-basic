@@ -669,3 +669,29 @@ CREATE TABLE IF NOT EXISTS `sav_attachments`
     PRIMARY KEY (`user-id`, `service`, `id`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4;
+
+
+-- ---------------------------------------------------------------------
+-- 15) OPTIONAL - Messages to who uses Notefox.
+--
+--     Written in the pages of the administrators (my/account/admin/messages)
+--     and shown by every product. No personal data: only the texts, for whom
+--     they are and when. The dates are UTC.
+--
+--     The same statement is alone in install/messages.sql, for the
+--     installations which already have everything else. If a different name is
+--     used, declare it in include/credentials.php ($messages_table).
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `sav_messages`
+(
+    `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `status`       VARCHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'draft',
+    `content`      LONGTEXT                                          NOT NULL,
+    `start-date`   DATETIME                                                   DEFAULT NULL,
+    `end-date`     DATETIME                                                   DEFAULT NULL,
+    `created-date` DATETIME                                          NOT NULL,
+    `updated-date` DATETIME                                          NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_messages_public` (`status`, `end-date`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4;

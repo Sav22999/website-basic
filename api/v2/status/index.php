@@ -52,6 +52,9 @@ if ($database_ok) {
         // Screenshots attached to the notes (block 14): when it is false the
         // attachments/* endpoints answer 503 and the images stay on the device.
         "attachments" => v2_attachments_available($c),
+        // Messages to who uses Notefox (block 15): when it is false the list is
+        // empty and the page of the administrators says it.
+        "messages" => v2_messages_available($c),
     );
 
     $schema_ready = $schema_details["keys"]

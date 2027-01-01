@@ -61,6 +61,7 @@ include_once(__DIR__ . "/emails.php");
 include_once(__DIR__ . "/sync.php");
 include_once(__DIR__ . "/savaccount.php");
 include_once(__DIR__ . "/attachments.php");
+include_once(__DIR__ . "/messages.php");
 
 if (PHP_SAPI !== "cli") {
     header("Content-Type: application/json; charset=utf-8");

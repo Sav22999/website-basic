@@ -72,7 +72,8 @@ running the file - a wrong name there used to abort the whole script with
 
 The statements live in one single versioned file,
 [`install/migration.sql`](install/migration.sql), which is the only place they
-are written: paste it in phpMyAdmin or run
+are written (block 15 is also alone in [`install/messages.sql`](install/messages.sql),
+for the installations which already have the rest): paste it in phpMyAdmin or run
 `mysql -u USER -p DATABASE < api/v2/install/migration.sql`. The operational
 procedure (backup, order, verification, rollback) is
 [`install/DEPLOY.md`](install/DEPLOY.md).
@@ -101,6 +102,7 @@ exactly once.
 | 12                 | `users`.`permissions`                                                                                                                                                              | no        | every account is a standard user                                        |
 | 13                 | `savaccount_links`, `savaccount_flows`                                                                                                                                             | no        | "Continue with SavAccount" stays hidden                                 |
 | 14                 | `CREATE TABLE sav_attachments`                                                                                                                                                     | no        | the `attachments/*` endpoints answer `503`, the screenshots stay on the device|
+| 15                 | `CREATE TABLE sav_messages`                                                                                                                                                        | no        | `POST /messages` answers an empty list, the administrators can't write messages |
 
 Run **exactly one** branch of block 2. Inside block 2b the order is not
 negotiable: the `service` column, with its `DEFAULT 'notefox'`, must exist **before** the primary key is rebuilt,
@@ -214,7 +216,11 @@ revision and the data of the **requested** service.
 2. The server locks the snapshot (`SELECT ... FOR UPDATE`), and if a v1 client
    wrote in the meantime that row is promoted first (`revision + 1`).
 3. If `base-revision` differs from the current revision → **409** with the
-   current `revision` and `data`: the client merges and retries.
+   current `revision` and `data`: the client merges and retries. If that data
+   cannot be decrypted the answer is **430** and nothing is written: with a
+   `409` without the notes a client would merge with nothing and send the result
+   back over them. A `409` with `revision: 0` and `data: null` only means that
+   the service has no snapshot yet.
 4. Otherwise the snapshot is written with `revision + 1` and, **only for a
    service that declares a legacy table** (today Notefox), the single legacy
    mirror row is refreshed so that the old extension keeps seeing the latest
@@ -293,7 +299,7 @@ v1 behaviour), but it still receives the `revision` in the answer.
 | 419    | 409  | Signup not completed                                                              |
 | 420    | 429  | Too many wrong attempts, request a new code                                       |
 | 429    | 429  | Rate limit reached                                                                |
-| 430    | 409  | Encryption key unavailable for this account                                       |
+| 430    | 409  | Encryption key unavailable, or saved data that cannot be decrypted                |
 | 431    | 409  | The OTP is already in the requested state                                         |
 | 432    | 409  | Sync history is not available for this service                                    |
 | 433    | 403  | Sync history is not enabled for this account (`users`.`history-enabled` = 0)      |
@@ -630,6 +636,12 @@ Conflict (HTTP 409):
             "data": "<current json>" } }
 ```
 
+`430` instead of `409` when the current data exists (`revision` above 0) but
+cannot be decrypted, as in `/data/get`: nothing is written, and the client must
+keep its own data and its own revision and stop there, never retry with the
+revision of the server. `data: null` in a `409` only comes with `revision: 0`
+(no snapshot yet).
+
 `base-revision` is optional: without it the write is always accepted. It is
 compared against the revision **of that service only**.
 `updated-locally` must be a real date, not in the future (`400` otherwise);
@@ -896,13 +908,133 @@ At most 200 ids per call; the ones that do not exist are ignored.
 
 #### `POST /error-logs/insert`
 
-Same parameters as v1, with length limits on every field and a rate limit per
-IP. No authentication. → `data: null`.
+Same parameters as v1, with a rate limit per IP. No authentication.
+→ `data: null`.
+
+- One log never stops the others: without a text it is dropped, what is too long
+  is cut, a missing or wrong `datetime` becomes now. When nothing is left the
+  answer is still `200`. Half an emoji (a text cut by the device) becomes `�`.
+  `400` only when the body can't be read or has no logs in it, `407` beyond the
+  2 MB of the body.
+- Of `url` only the site is saved (`https://example.com`).
+- At most 200 rows for a request: the most recent ones.
+- `count` (optional, integer from 1 to 100000): how many times the same log
+  happened. A value which is not valid counts as 1.
+- The logs of a request with the same context, text, url, version and anonymous
+  id become one row: ` (×N)` at the end of the text, the date of the first.
+- `background.js::syncUpdateFromServer` with the text `{}` (or without text) is
+  not an error, but what the add-on writes up to 5.1 when none of its pages is
+  open: it is dropped. A request with nothing else still gets a `200`.
 
 #### `POST /telemetry/insert`
 
-Same parameters as v1, with length limits and a rate limit per IP.
+Same parameters as v1, with a rate limit per IP. No authentication.
 → `data: null`.
+
+- One event never stops the others: without `anonymous-userid`, `language`,
+  `action`, `browser` or `notefox-version` it is dropped; lengths, dates, `url`
+  and errors as in the error logs above.
+- At most 1000 events for a request: the most recent ones.
+
+---
+
+### 7.8 Messages to who uses Notefox
+
+Written by the administrators, shown by the products from version 6.0. The table
+is `sav_messages` (`$messages_table`), block 15 of the migration.
+
+#### `POST /messages`
+
+No account, no parameters. The answer is the same for everybody: **the device
+chooses** what to show, so its language, system, version and account are never
+sent. Without the table the list is empty.
+
+→ `{ "messages": [ ... ] }`, at most 20, only scheduled and not ended ones (the
+ones which begin later too):
+
+```json
+{
+  "id": 12, "kind": "news",
+  "products": ["firefox", "web"], "systems": [], "languages": ["it"],
+  "account": "all", "version-min": "6.0", "version-max": null,
+  "start": "2027-01-02T00:00:00Z", "end": "2027-01-15T23:59:59Z",
+  "url": "https://www.notefox.eu/help/",
+  "texts": { "en": { "title": "...", "text": "...", "button": "..." } }
+}
+```
+
+| Field                                  | Values                                                                                          |
+|----------------------------------------|-------------------------------------------------------------------------------------------------|
+| `kind`                                 | `news`, `warning`, `important`                                                                  |
+| `products`                             | `firefox`, `chrome`, `edge`, `safari`, `web`, `mobile`, `desktop`; empty = all                  |
+| `systems`                              | `windows`, `macos`, `linux`, `android`, `ios`; empty = all                                      |
+| `languages`                            | codes of the interface (`it`, `pt-BR`); empty = all                                             |
+| `account`                              | `all`, `with`, `without`                                                                        |
+| `version-min`, `version-max`           | included; compared by numbers, part by part (`6.10` is after `6.9`); `null` = no limit          |
+| `start`, `end`                         | UTC; `null` = no limit                                                                          |
+| `url`                                  | `https` only, or `null`                                                                         |
+| `texts`                                | language → `title` (120 characters), `text` (600), `button` (40, `""` without `url`); `en` is always there |
+
+The texts are **plain text**: a client must show them as text, never as markup,
+and must skip a message with a `kind` or a field value it doesn't know.
+
+The address of who asks is only used for the rate limit, hashed, and the counter
+is deleted by the first request after its ten minutes.
+
+#### `POST /admin/messages`
+
+`{ "login-id", "token" }`, `permissions` >= 10 (otherwise `460`).
+→ `{ "available": true, "messages": [ ... ] }`: the messages above, drafts and
+ended ones included, with `state` (`draft`, `scheduled`, `active`, `ended`),
+`created` and `updated`, and what never gets to `/messages`:
+
+- `revision`: changes at every save;
+- `key`: the name the page gave to a new message, or `null`;
+- `pending`: the changes to a published message which have not been published
+  yet (same fields, dates included, and `saved`), or `null`.
+
+Without the table: `"available": false` with `reason` and `table`.
+
+#### `POST /admin/messages/save`
+
+`{ "login-id", "token", "id"?, "status": "draft" | "scheduled", "message": { ... }, "base"?, "revision"?, "key"?, "auto"? }`
+→ `{ "message": { ... } }`. Without `id` a new message is created. A draft can be
+incomplete, never wrong. To be scheduled a message needs the English texts, no
+half written translation, an `end` in the future and, with a `url`, a button in
+every language.
+
+A wrong field answers `400` with
+`data: { "field": "title", "language": "it", "reason": "too-long" }`; the reasons
+are `missing`, `not-valid`, `too-long`, `markup`, `before-start` and
+`in-the-past`. Without the table: `503`.
+
+- `base`: the `revision` the page started from. When the message has another one
+  by now, nothing is written: `409` with `data: { "message" }`, the one of the
+  server. Without `base` nothing is checked.
+- `revision`: the name of the new revision, chosen by the page (16-64 characters
+  among `a-z 0-9 -`), so that it recognises its own save when an answer is lost.
+- `key`: the name of a new message, same characters. Sent twice it creates only
+  one: the second time the answer is `409` with the message there is.
+- `auto: true`: the page saves by itself. It never publishes: `status` is always
+  `draft`, and `base` is always checked. Of a message which is already published
+  it writes only `pending`: status, dates and texts in use don't change.
+
+Publishing (`"status": "scheduled"`) applies the message which is sent and
+deletes `pending`.
+
+#### `POST /admin/messages/discard`
+
+`{ "login-id", "token", "id" }` → `{ "message": { ... } }`. Deletes `pending`. What
+is published doesn't change.
+
+#### `POST /admin/messages/end`
+
+`{ "login-id", "token", "id" }` → `{ "message": { ... } }`. An active message ends
+now; one which has not begun goes back to the drafts, with its `pending` changes.
+
+#### `POST /admin/messages/delete`
+
+`{ "login-id", "token", "id" }` → `{ "id": 12 }`. For good.
 
 ---
 
@@ -926,6 +1058,9 @@ Same parameters as v1, with length limits and a rate limit per IP.
 | `savaccount-start-ip` / `-finish-ip` / `-link-ip` | IP       | 30 / 15 min               |
 | `savaccount-connect` / `savaccount-link` | user              | 5 and 10 / 15 min         |
 | `error-logs` / `telemetry`               | IP                | 30 / 10 min               |
+| `messages`                               | IP                | 60 / 10 min               |
+| `admin-messages` / `admin-messages-write` | user             | 60 / min and 60 / 10 min  |
+| `admin-messages-auto`                    | user              | 150 / 10 min              |
 
 Beyond the limit: `429`, with a temporary block. The counters live in
 `rate_limits` (`$rate_limits_table`) and the subject is always stored hashed.

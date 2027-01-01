@@ -46,7 +46,7 @@ function req_require_get()
 /**
  * Decoded JSON body, with a hard size limit and real error checking.
  */
-function req_body()
+function req_body($repair = false)
 {
     static $body = null;
     if ($body !== null) {
@@ -71,6 +71,9 @@ function req_body()
     }
 
     $decoded = json_decode($raw, true);
+    if ($repair && json_last_error() === JSON_ERROR_UTF16) {
+        $decoded = json_decode(req_whole_characters($raw), true);
+    }
     if (!is_array($decoded)) {
         api_error(ERR_MISSING_PARAMETERS);
     }
@@ -199,6 +202,62 @@ function req_parse_datetime($value, $allow_future_seconds = REQ_MAX_CLOCK_SKEW_S
         return null;
     }
     return date("Y-m-d H:i:s", $timestamp);
+}
+
+/**
+ * A text cut in the middle of an emoji is valid for a browser, but PHP refuses
+ * all the JSON it is in: the half which is left becomes the character U+FFFD.
+ */
+function req_whole_characters($json)
+{
+    return preg_replace_callback(
+        '~\\\\(?:u[dD][89abAB][0-9a-fA-F]{2}\\\\u[dD][c-fC-F][0-9a-fA-F]{2}|u[dD][89a-fA-F][0-9a-fA-F]{2}|.)~s',
+        function ($match) {
+            return strlen($match[0]) === 6 ? "\\ufffd" : $match[0];
+        },
+        $json
+    );
+}
+
+/* What a device sends by itself (error logs, telemetry): an entry which isn't perfect is adjusted, it never refuses the others. */
+
+/** A field of an entry, cut to the size of its column; null when there is no text. */
+function req_entry_text($entry, $key, $max_length)
+{
+    if (!isset($entry[$key]) || (!is_string($entry[$key]) && !is_numeric($entry[$key]))) {
+        return null;
+    }
+    $value = trim((string)$entry[$key]);
+    return $value === "" ? null : mb_strcut($value, 0, $max_length, "UTF-8");
+}
+
+/** The date of an entry, or now when it is missing or wrong. */
+function req_entry_datetime($entry, $key)
+{
+    $value = isset($entry[$key]) ? req_parse_datetime($entry[$key]) : null;
+    return $value !== null ? $value : getTimestamp();
+}
+
+/**
+ * Only the site of an address ("https://example.com"), never the page: the
+ * versions before 6.0 send all of it. Anything else than a website is dropped.
+ */
+function req_entry_site($entry, $key)
+{
+    $url = isset($entry[$key]) && is_string($entry[$key]) ? trim($entry[$key]) : "";
+    return preg_match('~^(https?)://(?:[^/?#\\\\]*@)?([^/?#@\\\\\s]{1,255})(?:[/?#\\\\]|$)~i', $url, $match) === 1
+        ? strtolower($match[1] . "://" . $match[2])
+        : null;
+}
+
+/**
+ * True when the last write failed for what it had to write (a date which
+ * doesn't exist where the server is, a character the table can't hold, a value
+ * too long): the entry is at fault, not the server.
+ */
+function req_entry_is_unwritable()
+{
+    return in_array(db_write_errno(), array(1048, 1264, 1265, 1292, 1366, 1406, 3988), true);
 }
 
 function req_datetime($key, $required = true)

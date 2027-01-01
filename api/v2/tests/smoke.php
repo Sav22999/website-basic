@@ -279,6 +279,12 @@ check("a write with the current revision is accepted", revision_accepted(7, 7));
 check("a write with an outdated revision is a conflict", !revision_accepted(6, 7));
 check("a write with a revision from the future is a conflict", !revision_accepted(8, 7));
 
+// A conflict without the current data would be merged with nothing by the
+// clients, and sent back over the notes with the right revision.
+$data_insert_source = source_without_comments(__DIR__ . "/../data/insert/index.php");
+check("data/insert answers 430, not 409, when the current data cannot be decrypted",
+    preg_match('/if \(\$result\["data"\] === null && \$result\["revision"\] > 0\) \{\s*api_error\(ERR_KEY_UNAVAILABLE\);\s*\}\s*api_error\(ERR_REVISION_CONFLICT/', $data_insert_source) === 1);
+
 echo "\nsync history permission (users.`history-enabled`)\n";
 
 // Mirror image of otp-enabled: every uncertain case must read as DENIED, so an
@@ -360,6 +366,50 @@ check("the default quota is 100 MB", v2_attachments_quota() === 100 * 1024 * 102
 $delete_verify_source = source_without_comments(__DIR__ . "/../delete/verify/index.php");
 check("deleting the account deletes its screenshots", strpos($delete_verify_source, "v2_attachments_delete_user(") !== false);
 
+echo "\nmessages\n";
+function message_error($changes, $is_scheduled = true, $now = "2027-01-01 12:00:00")
+{
+    $message = array_merge(array(
+        "kind" => "news", "start" => "2027-01-02T00:00:00Z", "end" => "2027-01-15T23:59:59Z",
+        "texts" => array("en" => array("title" => "A title", "text" => "A text")),
+    ), $changes);
+    $result = v2_message_parse($message, $is_scheduled, $now);
+    return $result[1] === null ? null : $result[1]["field"] . " " . $result[1]["reason"];
+}
+$message_text = function ($title, $text = "A text", $button = null) {
+    return array("texts" => array("en" => array("title" => $title, "text" => $text, "button" => $button)));
+};
+check("a complete message is accepted", message_error(array()) === null);
+check("a draft can be empty", message_error(array("texts" => array(), "start" => null, "end" => null), false) === null);
+check("without English it can't be scheduled", message_error(array("texts" => array("it" => array("title" => "Un titolo", "text" => "Un testo")))) === "title missing");
+check("a translation can't be half written", message_error(array("texts" => array("en" => array("title" => "A", "text" => "B"), "it" => array("title" => "A")))) === "text missing");
+check("an unknown kind, product, system or account is refused", message_error(array("kind" => "advert")) === "kind not-valid" && message_error(array("products" => array("opera"))) === "products not-valid" && message_error(array("systems" => array("beos"))) === "systems not-valid" && message_error(array("account" => "some")) === "account not-valid");
+check("a language which isn't a code is refused", message_error(array("languages" => array("../en"))) === "languages not-valid" && message_error(array("languages" => array("en\n"))) === "languages not-valid" && message_error(array("languages" => array("pt-BR", "zh-CN"))) === null);
+check("the versions are compared part by part", v2_message_version_compare("6.10", "6.9") === 1 && v2_message_version_compare("6.0", "6.0.0") === 0 && v2_message_version_compare("5.1", "6") === -1);
+check("a strange version is refused", message_error(array("version-min" => "6.0b1")) === "version-min not-valid" && message_error(array("version-min" => "")) === "version-min not-valid" && message_error(array("version-min" => 6)) === "version-min not-valid" && message_error(array("version-max" => "6.0\n")) === "version-max not-valid");
+check("the versions the other way round are refused", message_error(array("version-min" => "6.10", "version-max" => "6.9")) === "version-max before-start" && message_error(array("version-min" => "6.0", "version-max" => "6.0.0")) === null);
+check("the dates the other way round are refused", message_error(array("start" => "2027-01-15T00:00:00Z", "end" => "2027-01-02T00:00:00Z")) === "end before-start");
+check("an end in the past is refused, but not in a draft", message_error(array("start" => null, "end" => "2026-12-31T00:00:00Z")) === "end before-start" && message_error(array("start" => "2026-01-01T00:00:00Z", "end" => "2026-12-31T00:00:00Z")) === "end in-the-past" && message_error(array("start" => null, "end" => "2026-12-31T00:00:00Z"), false) === null);
+check("a day which doesn't exist is refused", message_error(array("end" => "2027-02-30T00:00:00Z")) === "end not-valid" && message_error(array("end" => "2027-02-20")) === "end not-valid");
+check("only https addresses are accepted", v2_message_url_valid("https://www.notefox.eu/help/search/?a=1#b") && !v2_message_url_valid("http://www.notefox.eu/") && !v2_message_url_valid("javascript:alert(1)//https://a.eu") && !v2_message_url_valid("https://notefox.eu@evil.example/") && !v2_message_url_valid("https:///x") && !v2_message_url_valid("https://localhost/") && !v2_message_url_valid("https://a.eu/\"onclick=1") && !v2_message_url_valid("data:text/html,x"));
+check("an address needs its button, and a button its address", message_error($message_text("A", "B") + array("url" => "https://www.notefox.eu/")) === "button missing" && message_error($message_text("A", "B", "Open")) === "url missing");
+check("markup is refused, a \"less than\" is not", message_error($message_text("<b>A</b>")) === "title markup" && message_error($message_text("A", "x <img src=x onerror=alert(1)> y")) === "text markup" && message_error($message_text("A", "</script >")) === "text markup" && message_error($message_text("1 < 2 > 0", "a <3 b")) === null);
+check("the limits count characters, not bytes", message_error($message_text(str_repeat("è", MSG_MAX_TITLE))) === null && message_error($message_text(str_repeat("è", MSG_MAX_TITLE + 1))) === "title too-long" && message_error($message_text("A", str_repeat("x", MSG_MAX_TEXT + 1))) === "text too-long");
+check("the text is cleaned: line breaks stay only where they can", v2_message_text(" a\r\nb\x07c\x00 ", true) === "a\nb c" && v2_message_text("a\nb", false) === "a b" && v2_message_text("a\u{202E}b", false) === "ab" && v2_message_text(array("a"), false) === null);
+$message_row = array("id" => "7", "status" => "scheduled", "content" => v2_message_content(v2_message_parse(array("kind" => "warning", "texts" => array()), false)[0]), "start-date" => "2027-01-02 00:00:00", "end-date" => null, "created-date" => "2027-01-01 00:00:00", "updated-date" => "2027-01-01 00:00:00");
+check("the state follows the dates", v2_message_state($message_row, "2027-01-01 00:00:00") === "scheduled" && v2_message_state($message_row, "2027-01-02 00:00:00") === "active" && v2_message_state(array("end-date" => "2027-01-03 00:00:00") + $message_row, "2027-01-03 00:00:00") === "ended" && v2_message_state(array("status" => "draft") + $message_row, "2027-01-05 00:00:00") === "draft");
+check("the products get lists and an object for the texts", strpos(json_encode(v2_message_from_row($message_row)), '"id":7,"kind":"warning","products":[],"systems":[],"languages":[],"account":"all","version-min":null,"version-max":null,"start":"2027-01-02T00:00:00Z","end":null,"url":null,"texts":{}') !== false);
+$message_beside = array("content" => v2_message_encode(array("revision" => "r", "key" => "k", "pending" => array("kind" => "news", "texts" => array("en" => array("title" => "secret")), "start" => null, "end" => null, "saved" => "2027-01-01 00:00:00")) + json_decode($message_row["content"], true))) + $message_row;
+check("what isn't published yet is only for the administrators", json_encode(v2_message_from_row($message_beside)) === json_encode(v2_message_from_row($message_row)) && json_encode(v2_message_for_admin($message_beside)["pending"]["texts"]) === '{"en":{"title":"secret"}}');
+check("a row which can't be read is skipped", v2_message_from_row(array("content" => "{") + $message_row) === null);
+$message_source = file_get_contents(NOTEFOX_V2_ROOT . "/api/v2/messages/index.php") . file_get_contents(NOTEFOX_V2_ROOT . "/api/v2/include/messages.php");
+check("the messages don't read what the browser adds to the request, and write no log", preg_match('/_SERVER|_COOKIE|getenv|getallheaders|apache_request_headers|error_log/', $message_source) === 0);
+check("the address of who asks for the messages only goes to the rate limit", preg_match_all('/req_ip_address|getIpAddress/', $message_source) === 1 && strpos($message_source, 'v2_rate_limit($c, "messages", req_ip_address()') !== false);
+foreach (array("", "save/", "end/", "discard/", "delete/") as $message_endpoint) {
+    $message_source = source_without_comments(__DIR__ . "/../admin/messages/" . $message_endpoint . "index.php");
+    check("admin/messages/" . $message_endpoint . " asks for an administrator before anything else", strpos($message_source, "v2_require_admin(") !== false && strpos($message_source, "v2_require_admin(") < strpos($message_source, "v2_messages_"));
+}
+
 echo "\nSavAccount link without password\n";
 $start_source = source_without_comments(__DIR__ . "/../savaccount/start/index.php");
 $finish_source = source_without_comments(__DIR__ . "/../savaccount/finish/index.php");
@@ -370,9 +420,15 @@ check("the flows started before the check keep working", strpos($finish_source, 
 check("445 has its own message", isset(api_catalogue()[ERR_SAVACCOUNT_EMAIL_MISMATCH]) && api_catalogue()[ERR_SAVACCOUNT_EMAIL_MISMATCH][1] === 409);
 
 echo "\nemail\n";
-$html = v2_email_render("Sara", "Title", "Body", "Footer", "A1B2C3", "127.0.0.1");
-check("the template is filled in", strpos($html, "A1B2C3") !== false && strpos($html, "Sara") !== false);
-check("no placeholder is left behind", strpos($html, "{{") === false);
+$mail = email_build(array("title" => "Title", "preview" => "Preview", "name" => "Sara <b>", "text" => "Body", "code" => "A1B2C3", "minutes" => 30, "rows" => v2_email_rows("127.0.0.1", "from", "addon")));
+check("the layout is filled in", strpos($mail["html"], "A1B2C3") !== false && strpos($mail["html"], "127.0.0.1") !== false);
+check("the name is escaped", strpos($mail["html"], "Sara &lt;b&gt;") !== false && strpos($mail["html"], "Sara <b>") === false);
+check("the plain text has the code and no markup", strpos($mail["text"], "A1B2C3") !== false && strpos($mail["text"], "&lt;") === false && strpos($mail["text"], "font-size") === false);
+check("the texts are found", strpos($mail["html"], "email.") === false && email_text("login_subject") !== "email.login_subject");
+$template = file_get_contents(NOTEFOX_V2_ROOT . "/include/email-template.php");
+foreach (array("username", "section-1", "section-2", "section-3", "code", "hidden-code", "ip-address", "hidden-ip-address") as $name) {
+    check("the template of the v1 emails has " . $name, strpos($template, "{{" . $name . "}}") !== false);
+}
 
 echo "\n" . ($tests_total - $tests_failed) . "/" . $tests_total . " checks passed\n";
 exit($tests_failed === 0 ? 0 : 1);

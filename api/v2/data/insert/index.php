@@ -17,7 +17,8 @@
  *     save: the "latest" version no longer depends on the clock of the device
  *     that wrote it, and two services never overwrite each other;
  *   - an outdated `base-revision` is answered with a 409 carrying the current
- *     server data, so the client can merge instead of silently overwriting;
+ *     server data, so the client can merge instead of silently overwriting (a
+ *     430 when that data cannot be decrypted: there is nothing to merge with);
  *   - `updated-locally` is validated (v1 stored whatever the client sent in a
  *     DATETIME column) and the payload size is limited;
  *   - the write is rate limited and runs inside a transaction;
@@ -65,6 +66,12 @@ if ($result === null) {
 }
 
 if ($result["conflict"]) {
+    if ($result["data"] === null && $result["revision"] > 0) {
+        // The snapshot exists but cannot be decrypted, as in data/get: a 409
+        // without the notes would be merged with nothing and sent back over
+        // them with the right revision.
+        api_error(ERR_KEY_UNAVAILABLE);
+    }
     api_error(ERR_REVISION_CONFLICT, array(
         "service" => $result["service"],
         "revision" => $result["revision"],

@@ -136,6 +136,11 @@ foreach ($rows as $row) {
             $item[$column] = $value === null ? null : ((int)$value) === 1;
             continue;
         }
+        // " (×N)" is added by error-logs/insert to what happened more than once
+        if ($column === "error" && is_string($value) && preg_match('/^(.*) \(×([1-9]\d*)\)$/Dsu', $value, $match) === 1) {
+            $item["count"] = (int)$match[2];
+            $value = $match[1];
+        }
         if (is_string($value) && mb_strlen($value) > 8000) {
             $value = mb_substr($value, 0, 8000) . "…";
         }
