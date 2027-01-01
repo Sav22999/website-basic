@@ -12,7 +12,7 @@ function notefox_products()
         $products = array(
             // Notefox 6.0 in the stores of the three browsers: the addresses are in browsers.php
             "firefox" => array("ready" => true, "date" => "1 Jan 2027", "name" => "Firefox"),
-            "chrome" => array("ready" => false, "date" => "1 Jan 2027", "name" => "Chrome"),
+            "chrome" => array("ready" => true, "date" => "1 Jan 2027", "name" => "Chrome"),
             "edge" => array("ready" => true, "date" => "1 Jan 2027", "name" => "Edge"),
             // the paid ones, from the stores
             "safari" => array("ready" => false, "date" => "1 Jan 2027", "url" => "", "name" => t('apps.safari_mac'), "icon" => "website", "store" => "App Store", "needs" => ""),

@@ -81,7 +81,7 @@ function release_notes_6()
         "[new] Every button of the formatting bar can be chosen, also text colour, highlighter, headings, lists and code: in Settings > General",
         "[fixed] The words you search are coloured also in notes with titles or lists, and the colour is no longer as tall as the picture next to them"
     )));
-    array_unshift($list, array("Release 6.0.2 (Firefox, Firefox for Android) – 1 Jan 2027", array(
+    array_unshift($list, array("Release 6.0.2 (Firefox, Firefox for Android, Chrome, Edge) – 1 Jan 2027", array(
         "[changed] Notefox no longer has the optional permission \"downloads\", which was never used. Exporting your notes works as before"
     )));
     return $list;
