@@ -81,14 +81,27 @@ function contact_country(): string
     return $json ? (string)(json_decode($json, true)['country'] ?? '') : '';
 }
 
+/** An email in the language set by lang(), from the texts of mail_template.php. */
+function contact_email(array $m): Email
+{
+    $email = (new Email())->subject($m['subject'])->text(mail_plain($m))->html(mail_page($m));
+    foreach (mail_pictures() as $name => $file) $email->embedFromPath($file, $name, 'image/png');
+    return $email;
+}
+
 function contact_send(array $f): bool
 {
     // Both are on the server only, not in the repository
     if (!is_file(__DIR__ . '/../vendor/autoload.php') || !is_file(__DIR__ . '/../.mail_config.php')) return false;
     require_once __DIR__ . '/../vendor/autoload.php';
     $config = require __DIR__ . '/../.mail_config.php';
-    $topic = $f['topic'] === 'other' ? $f['topic_other'] : ucfirst($f['topic']);
     $browser_lang = (is_string($_POST['browser_lang'] ?? null) ? trim($_POST['browser_lang']) : '') ?: (string)strtok($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '', ',;');
+
+    $confirmation = contact_email(mail_confirmation($f));
+    $page_lang = lang();
+    lang('en');
+    $request = contact_email(mail_request($f, $browser_lang, contact_country()));
+    lang($page_lang);
 
     try {
         $mailer = new Mailer(Transport::fromDsn(sprintf(
@@ -101,18 +114,9 @@ function contact_send(array $f): bool
         $from = new Address($config['smtp_user'], $config['from_name']);
         $writer = new Address($f['user_email'], $f['name']);
 
-        $mailer->send((new Email())
-            ->from($from)
-            ->to('saverio.morelli@protonmail.com')
-            ->replyTo($writer)
-            ->subject("[$topic] Sav PDF Viewer")
-            ->html(mail_template("[$topic] Sav PDF Viewer", mail_developer_body($f['name'], $f['user_email'], $topic, $f['app_version'], $f['os_version'], $f['description'], $browser_lang, contact_country()))));
-
-        $mailer->send((new Email())
-            ->from($from)
-            ->to($writer)
-            ->subject('Sav PDF Viewer — Request received')
-            ->html(mail_template('Sav PDF Viewer — Request received', mail_confirmation_body($f['name'], $topic, $f['app_version'], $f['os_version'], $f['description']))));
+        // "Reply" on the request writes to who filled in the form
+        $mailer->send($request->from($from)->to('saverio.morelli@protonmail.com')->replyTo($writer));
+        $mailer->send($confirmation->from($from)->to($writer));
         return true;
     } catch (\Exception $e) {
         return false;
